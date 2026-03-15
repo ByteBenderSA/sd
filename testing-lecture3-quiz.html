@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COMS3009A · Lecture 3 — Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0f0f0f; --surface:#1a1a1a; --border:#2e2e2e; --orange:#f97316; --blue:#38bdf8; --green:#4ade80; --red:#f87171; --text:#f0f0f0; --muted:#666; --card-front:#1e1e1e; --card-back:#141e2e; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'IBM Plex Mono', monospace; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 32px 16px; overflow-x: hidden; }
+  body::before { content: ''; position: fixed; top: -40%; left: -20%; width: 60%; height: 60%; background: radial-gradient(ellipse, rgba(249,115,22,0.06) 0%, transparent 70%); pointer-events: none; z-index: 0; }
+  body::after { content: ''; position: fixed; bottom: -30%; right: -10%; width: 50%; height: 50%; background: radial-gradient(ellipse, rgba(56,189,248,0.05) 0%, transparent 70%); pointer-events: none; z-index: 0; }
+  .back-link { display: inline-flex; font-size: 11px; letter-spacing: 0.1em; color: var(--muted); text-decoration: none; margin-bottom: 24px; z-index: 1; }
+  .back-link:hover { color: var(--orange); }
+  header { width: 100%; max-width: 720px; margin-bottom: 32px; z-index: 1; }
+  .course-tag { font-size: 11px; letter-spacing: 0.2em; color: var(--orange); text-transform: uppercase; margin-bottom: 8px; }
+  h1 { font-family: 'Syne', sans-serif; font-size: clamp(26px, 4vw, 40px); font-weight: 800; letter-spacing: -0.02em; }
+  h1 span { color: var(--orange); }
+  .subtitle { color: var(--muted); font-size: 12px; margin-top: 8px; }
+  .progress-wrap, .score-row, .card-area, .controls { width: 100%; max-width: 720px; margin-bottom: 24px; z-index: 1; }
+  .progress-info { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+  .progress-bar { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--orange), var(--blue)); border-radius: 2px; transition: width 0.4s ease; }
+  .score-row { display: flex; gap: 12px; }
+  .chip { display: flex; align-items: center; gap: 6px; font-size: 11px; padding: 5px 12px; border-radius: 100px; border: 1px solid var(--border); background: var(--surface); }
+  .chip .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .chip.correct .dot { background: var(--green); }
+  .chip.incorrect .dot { background: var(--red); }
+  .chip.remaining .dot { background: var(--muted); }
+  .card-area { margin-bottom: 32px; }
+  .card-scene { width: 100%; height: 320px; position: relative; cursor: pointer; }
+  .card-face { position: absolute; inset: 0; border-radius: 16px; border: 1px solid var(--border); padding: 40px; display: flex; flex-direction: column; justify-content: center; align-items: center; overflow-y: auto; transition: opacity 0.4s ease, visibility 0.4s ease, transform 0.4s ease; }
+  .card-front { background: var(--card-front); z-index: 2; opacity: 1; visibility: visible; transform: scale(1); }
+  .card-scene.flipped .card-front { opacity: 0; visibility: hidden; pointer-events: none; transform: scale(0.98); }
+  .card-back { background: var(--card-back); border-color: #1e3a5f; z-index: 1; opacity: 0; visibility: hidden; pointer-events: none; transform: scale(0.98); }
+  .card-scene.flipped .card-back { opacity: 1; visibility: visible; pointer-events: auto; transform: scale(1); }
+  .card-label { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+  .card-label::before { content: ''; display: block; width: 16px; height: 1px; background: var(--muted); }
+  .card-front .card-label { color: var(--orange); }
+  .card-front .card-label::before { background: var(--orange); }
+  .card-back .card-label { color: var(--blue); }
+  .card-back .card-label::before { background: var(--blue); }
+  .card-question { font-family: 'Syne', sans-serif; font-size: clamp(18px, 3vw, 26px); font-weight: 700; line-height: 1.3; }
+  .card-answer { font-size: 14px; line-height: 1.7; color: #c8d8e8; }
+  .card-answer strong { color: var(--blue); font-weight: 500; }
+  .card-answer ul { padding-left: 18px; margin-top: 8px; }
+  .card-answer li { margin-bottom: 6px; }
+  .flip-hint { margin-top: 24px; font-size: 10px; color: var(--muted); }
+  .controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .btn { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.08em; padding: 10px 20px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; transition: all 0.2s; }
+  .btn:hover { border-color: var(--orange); color: var(--orange); }
+  .btn.primary { background: var(--orange); border-color: var(--orange); color: #000; font-weight: 500; }
+  .btn.good { background: transparent; border-color: var(--green); color: var(--green); }
+  .btn.bad { background: transparent; border-color: var(--red); color: var(--red); }
+  .spacer { flex: 1; }
+  .feedback-btns { display: flex; gap: 8px; }
+  .done-screen { width: 100%; max-width: 720px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 48px 40px; text-align: center; z-index: 1; display: none; }
+  .done-screen.visible { display: block; }
+  .done-score { font-family: 'Syne', sans-serif; font-size: 72px; font-weight: 800; line-height: 1; margin-bottom: 8px; }
+  .done-label { color: var(--muted); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 32px; }
+  .done-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .card-area.entering .card-scene { animation: slideIn 0.3s ease forwards; }
+  @keyframes slideIn { from { opacity: 0; } to { opacity: 1; } }
+</style>
+</head>
+<body>
+<a href="testing%20-%20lecture%203.html" class="back-link">← Back to Lecture 3</a>
+<header>
+  <div class="course-tag">COMS 3009A · Lecture 3</div>
+  <h1>Software Testing — <span>Quiz</span></h1>
+  <div class="subtitle">// full deck · shuffled · reveal answer then mark got it or missed</div>
+</header>
+<div class="progress-wrap">
+  <div class="progress-info">
+    <span id="progressText">Question 1 of 36</span>
+    <span id="progressPct">0%</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+</div>
+<div class="score-row">
+  <div class="chip correct"><span class="dot"></span><span id="correctCount">0</span> got it</div>
+  <div class="chip incorrect"><span class="dot"></span><span id="incorrectCount">0</span> missed</div>
+  <div class="chip remaining"><span class="dot"></span><span id="remainingCount">43</span> left</div>
+</div>
+<div class="card-area" id="cardArea">
+  <div class="card-scene" id="cardScene">
+    <div class="card-face card-front">
+      <div class="card-label">Question</div>
+      <div class="card-question" id="cardQuestion">Loading...</div>
+      <div class="flip-hint">click to reveal answer</div>
+    </div>
+    <div class="card-face card-back">
+      <div class="card-label">Answer</div>
+      <div class="card-answer" id="cardAnswer"></div>
+    </div>
+  </div>
+</div>
+<div class="controls" id="controls">
+  <button class="btn" id="prevBtn" onclick="prevCard()">← prev</button>
+  <div class="spacer"></div>
+  <div class="feedback-btns" id="feedbackBtns" style="display:none">
+    <button class="btn bad" onclick="markCard(false)">✗ missed</button>
+    <button class="btn good" onclick="markCard(true)">✓ got it</button>
+  </div>
+  <button class="btn primary" id="nextBtn" onclick="nextCard()">next →</button>
+</div>
+<div class="done-screen" id="doneScreen">
+  <div class="done-score" id="doneScore">—</div>
+  <div class="done-label">Quiz complete</div>
+  <div class="done-actions">
+    <a href="testing%20-%20lecture%203.html" class="btn">← Back to Lecture 3</a>
+    <button class="btn primary" onclick="tryAgain()">🔀 Try again</button>
+  </div>
+</div>
+<script>
+const ALL_CARDS = [
+  { category:'fundamentals', q:'What is software testing?', a:'The process of <strong>evaluating a software solution</strong> to ensure it behaves as expected and meets specified requirements. It involves executing software under controlled conditions and assessing behaviour to identify defects or bugs.' },
+  { category:'fundamentals', q:'What is a fault / bug / defect?', a:'An <strong>erroneous software or hardware element</strong> of a system that can cause the system to fail.' },
+  { category:'fundamentals', q:'What did Dijkstra say about testing?', a:'"<strong>Testing shows the presence, not the absence, of bugs.</strong>" — We can never be 100% sure software is bug-free, but we can get close with proper testing methodology.' },
+  { category:'fundamentals', q:'What is a test case?', a:'A <strong>particular choice of input data</strong> to be used in testing a program, together with the expected output or behaviour.' },
+  { category:'fundamentals', q:'What is the difference between white-box and black-box testing?', a:'<strong>White-box:</strong> exploits internal structure/code (developer has visibility). <br><strong>Black-box:</strong> explores input space defined by an interface specification (internal workings hidden from tester).' },
+  { category:'fundamentals', q:'Why is testing hard?', a:'Any <strong>non-trivial system cannot be completely tested</strong>. Key tradeoffs exist between test coverage and cost. The underlying assumption is that correct behaviour on "critical" test cases is representative of correctness on untested parts of the state space.' },
+  { category:'fundamentals', q:'What are the four main reasons we test software?', a:'1. <strong>Find defects</strong> — identify bugs in functionality, performance, or UI.<br>2. <strong>Ensure quality</strong> — meet quality standards and stakeholder requirements.<br>3. <strong>Validate requirements</strong> — verify software behaves per spec.<br>4. <strong>Improve UX</strong> — by fixing defects, make software more user-friendly.' },
+  { category:'tdd', q:'What is Test-Driven Development (TDD)?', a:'A development approach where <strong>tests are written before the implementation code</strong>. Core principle: every development step starts with a plan to verify the result meets a goal.' },
+  { category:'tdd', q:'Describe the TDD "Red-Green-Refactor" cycle.', a:'<strong>Red:</strong> Write a failing test that specifies desired behaviour.<br><strong>Green:</strong> Write the minimum code to make the test pass.<br><strong>Refactor:</strong> Clean up the code while keeping all tests passing. Then repeat.' },
+  { category:'tdd', q:'What are four key benefits of TDD?', a:'1. <strong>Improved code quality</strong> — modular, well-designed code.<br>2. <strong>Reduced bugs</strong> — catch defects early by writing tests upfront.<br>3. <strong>Faster feedback loop</strong> — rapid identification of issues.<br>4. <strong>Better documentation</strong> — tests serve as executable documentation.' },
+  { category:'tdd', q:'What is the TDD core principle regarding software artifacts?', a:'A developer should <strong>not create any software artifact</strong> (requirement, UML diagram, source code) unless they already know how it will be tested.' },
+  { category:'coverage', q:'What is "coverage" in software testing?', a:'A measure of the <strong>degree to which the specification or code</strong> of a software program has been exercised by tests. Two types: <strong>Test Coverage</strong> (specification/input space) and <strong>Code Coverage</strong> (source code elements).' },
+  { category:'coverage', q:'What are four heuristics for achieving high coverage?', a:'1. <strong>Equivalence testing</strong> — mostly black-box.<br>2. <strong>Boundary testing</strong> — mostly black-box.<br>3. <strong>Control-flow testing</strong> — mostly white-box.<br>4. <strong>State-based testing</strong> — mostly white-box.' },
+  { category:'coverage', q:'What is equivalence testing?', a:'A black-box method that divides all possible inputs into <strong>equivalence classes</strong> where the program behaves the same. Steps: (1) partition inputs into classes; (2) test one or more inputs from each class.' },
+  { category:'coverage', q:'What are the heuristics for identifying equivalence classes?', a:'• <strong>Range of values</strong>: 1 valid + 2 invalid classes.<br>• <strong>Single value</strong>: 1 valid + 2 invalid classes.<br>• <strong>Set of values</strong>: 1 valid + 1 invalid class.<br>• <strong>Boolean value</strong>: 1 valid + 1 invalid class.' },
+  { category:'coverage', q:'What is boundary testing (boundary value analysis)?', a:'A special case of equivalence testing that focuses on <strong>boundary values of input parameters</strong>. Assumption: developers often overlook edge cases. Selects inputs from "edges" of equivalence classes: zero, min/max, empty set, null, confusion between <code>&gt;</code> and <code>&gt;=</code>.' },
+  { category:'coverage', q:'Example: Boundary test for a marks system (pass≥50, merit≥75, distinction≥85)', a:'Equivalence classes: fail, pass, merit, distinction, &lt;0, &gt;100.<br><strong>Boundary inputs:</strong> -1, 0, 49, 50, 74, 75, 84, 85, 100, 101.' },
+  { category:'coverage', q:'What are the four types of code coverage in control-flow testing?', a:'1. <strong>Statement coverage</strong> — every statement executed at least once.<br>2. <strong>Edge coverage</strong> — every branch traversed at least once.<br>3. <strong>Condition coverage</strong> — every condition takes TRUE and FALSE at least once.<br>4. <strong>Path coverage</strong> — every distinct path through the program traversed at least once.' },
+  { category:'coverage', q:'Does 100% statement coverage imply 100% edge coverage?', a:'<strong>No.</strong> Example: if condition is always true, all statements execute, but the false-branch (where <code>do_something()</code> is skipped) is never tested. Edge coverage requires both true and false branches to be exercised.' },
+  { category:'coverage', q:'What is state-based testing?', a:'Defines a set of <strong>abstract states</strong> an object can take and tests behaviour by comparing actual states to expected states. Popular with object-oriented systems. A state is a constraint on the values of an object\'s attributes.' },
+  { category:'coverage', q:'Define the 5 components of state-based testing.', a:'• <strong>State</strong> — constraint on object attribute values.<br>• <strong>Event</strong> — input given to the system.<br>• <strong>Action</strong> — result/output that follows an event.<br>• <strong>Transition</strong> — change of state caused by an event.<br>• <strong>Guard</strong> — condition determining if a transition fires.' },
+  { category:'coverage', q:'What are the three types of state-based coverage?', a:'1. <strong>Event coverage</strong> — every event is tested.<br>2. <strong>State coverage</strong> — every state is visited.<br>3. <strong>Action coverage</strong> — every action is triggered.' },
+  { category:'coverage', q:'What are control faults in state-based testing?', a:'Defects in the <strong>control flow logic</strong> that lead to incorrect transitions or improper handling of conditions. Examples: missing transition, incorrect transition, looping/infinite transitions, sneak paths, trap doors, deadlocks and livelocks.' },
+  { category:'unit', q:'What is unit testing?', a:'Testing the <strong>smallest possible part of a system</strong> (a unit/fixture) individually and in isolation. Uses <strong>mock objects</strong> to represent external components: test drivers (simulate callers) and test stubs (simulate callees).' },
+  { category:'unit', q:'What is the test case method naming convention?', a:'<code>methodName_startingState_expectedResult</code><br><br>Example: <code>checkKey_anyState_invalidKeyRejected()</code>' },
+  { category:'unit', q:'What are the 3 steps of a unit test case?', a:'1. <strong>Set up</strong> — initialise the fixture and any dependencies.<br>2. <strong>Act</strong> — invoke the operation being tested.<br>3. <strong>Verify</strong> — use assert statements to check the result.' },
+  { category:'unit', q:'Name three common assert methods used in unit testing.', a:'• <code>assertTrue(4 == (2 * 2))</code><br>• <code>assertEquals(expected, actual)</code><br>• <code>assertNull(object)</code><br><br>Used to verify the expected result of a test case.' },
+  { category:'unit', q:'What is a test driver vs a test stub?', a:'<strong>Test driver</strong> — simulates a part of a system that <em>invokes</em> operations on the unit being tested (simulates a caller).<br><strong>Test stub</strong> — simulates a part of a system that is <em>called by</em> the unit being tested (simulates a callee).' },
+  { category:'integration', q:'What is integration testing?', a:'Tests how <strong>components of a system interact with each other</strong>. Types include: Big Bang, Bottom-Up, Top-Down, and Sandwich integration.' },
+  { category:'integration', q:'What is Big Bang integration testing and why should it be avoided?', a:'All units linked at once and entire system tested simultaneously. <strong>Should be avoided</strong> because: faults only identified after full implementation, difficult to isolate bugs, bugs likely to be missed, and hard to ensure all cases are tested.' },
+  { category:'integration', q:'Describe Bottom-Up integration testing. What are its pros and cons?', a:'Tests <strong>lowest-level subsystems first</strong>; uses drivers to simulate top-level.<br><strong>Pros:</strong> No stubs needed; disjoint subsystems tested simultaneously; critical low-level ops tested first.<br><strong>Cons:</strong> Drivers needed; UI/high-level components not tested early; can tend toward big bang.' },
+  { category:'integration', q:'Describe Top-Down integration testing. What are its pros and cons?', a:'Tests <strong>highest-level subsystems first</strong>; uses stubs to simulate lower levels.<br><strong>Pros:</strong> No drivers needed; test cases map to functional requirements; design flaws caught early.<br><strong>Cons:</strong> Stubs needed (often many); lower-level functionality only tested late.' },
+  { category:'integration', q:'What is Sandwich integration testing?', a:'Combines <strong>top-down and bottom-up</strong> approaches; testing converges on a target layer.<br><strong>Pros:</strong> Easier for large systems; low- and high-level tested simultaneously.<br><strong>Cons:</strong> Expensive (more developers, stubs, drivers); less suitable for highly independent subsystems.' },
+  { category:'integration', q:'What is the difference between horizontal and vertical integration testing?', a:'<strong>Horizontal (layer-based):</strong> Assumes hierarchical design; adds new layers incrementally. Examples: top-down, bottom-up, sandwich.<br><strong>Vertical (scenario-based):</strong> Focuses on user stories; tests all components needed to realise a particular user story.' },
+  { category:'integration', q:'Describe the TDD testing loop (inner and outer feedback loops).', a:'<strong>Outer loop:</strong> Write a failing acceptance test → drive the inner loop → acceptance test passes.<br><strong>Inner loop:</strong> Write failing unit test → make it pass → refactor → repeat.<br>This ensures user stories drive unit-level development.' },
+  { category:'system', q:'What categories make up system testing?', a:'1. <strong>Functional testing</strong> — tests functional requirements (from specs and user manuals).<br>2. <strong>Quality testing</strong> — tests non-functional requirements.<br>3. <strong>Acceptance testing</strong> — customer verifies requirements are met.<br>4. <strong>Installation testing</strong> — tests system in end-user\'s environment.' },
+  { category:'system', q:'Name six types of quality (non-functional) tests.', a:'• <strong>Stress</strong> — beyond normal limits.<br>• <strong>Volume</strong> — large volumes of data.<br>• <strong>Compatibility</strong> — older software versions.<br>• <strong>Timing</strong> — response times.<br>• <strong>Security</strong> — attempts to violate security.<br>• <strong>Recovery</strong> — response to errors/missing data.' },
+  { category:'system', q:'What is acceptance testing? What are alpha and beta tests?', a:'Client verifies requirements are met using <strong>Given-When-Then</strong> user acceptance tests.<br><strong>Alpha:</strong> Client uses software in development environment; developers on hand to fix issues.<br><strong>Beta:</strong> Small subset of real users in production environment; realistic workout in target environment.' },
+  { category:'types', q:'What are the three components of a testing setup (toolchain)?', a:'1. <strong>Test Runner</strong> — executes tests and summarises results (e.g. Mocha, Jest, Pytest).<br>2. <strong>Assertion Libraries</strong> — defines testing logic and expectations (e.g. Chai, JUnit.Assert).<br>3. <strong>Headless Browsers</strong> — "in-code browser" for UI tests (e.g. Puppeteer, Playwright).' },
+  { category:'types', q:'What is Continuous Integration (CI)?', a:'A practice where code changes are <strong>frequently integrated into a shared repository</strong> (multiple times a day), triggering automated builds and tests to detect integration errors as early as possible.' },
+  { category:'types', q:'How does testing relate to CI? What tests run on each build?', a:'On each new build: <strong>Unit tests</strong> on changed components, <strong>Regression tests</strong> on unchanged components (ensure they still work), and <strong>Integration tests</strong> on the system as a whole.' },
+  { category:'types', q:'Name four CI/CD tools used in practice.', a:'• GitHub Actions<br>• Azure DevOps Pipelines<br>• Jenkins<br>• Travis CI' },
+  { category:'types', q:'What does front-end component testing encompass?', a:'Unit, Integration, Snapshot (detect UI changes), End-to-End, Component Storybook, Accessibility, Visual Regression, and Performance testing. Focus: verifying behaviour, appearance, and interactions of individual UI elements.' },
+  { category:'types', q:'Summarise the logical organisation of testing (what order do tests happen?)', a:'Component code → <strong>Unit tests</strong> → <strong>Integration test</strong> (ensures components work together) → <strong>System test</strong> → Function test → Quality test → Acceptance test → Installation test → <strong>System in use</strong>. Not necessarily linear!' },
+];
+function shuffle(arr) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+let deck = []; let current = 0; let flipped = false; let correct = 0; let incorrect = 0; let answered = new Set();
+function startQuiz() { deck = shuffle(ALL_CARDS); current = 0; flipped = false; correct = 0; incorrect = 0; answered.clear(); document.getElementById('doneScreen').classList.remove('visible'); document.getElementById('cardArea').style.display = ''; document.getElementById('controls').style.display = ''; renderCard(); updateScores(); updateProgress(); }
+function tryAgain() { startQuiz(); }
+function renderCard() { if (current >= deck.length) { showDone(); return; } const card = deck[current]; document.getElementById('cardQuestion').innerHTML = card.q; document.getElementById('cardAnswer').innerHTML = card.a; document.getElementById('cardScene').classList.remove('flipped'); document.getElementById('feedbackBtns').style.display = 'none'; const area = document.getElementById('cardArea'); area.classList.remove('entering'); void area.offsetWidth; area.classList.add('entering'); updateProgress(); updateScores(); document.getElementById('prevBtn').disabled = current === 0; document.getElementById('nextBtn').disabled = current === deck.length - 1; }
+function updateProgress() { const total = deck.length; const done = answered.size; const pct = total > 0 ? Math.round((done / total) * 100) : 0; document.getElementById('progressText').textContent = 'Question ' + (current + 1) + ' of ' + total; document.getElementById('progressPct').textContent = pct + '%'; document.getElementById('progressFill').style.width = pct + '%'; }
+function updateScores() { document.getElementById('correctCount').textContent = correct; document.getElementById('incorrectCount').textContent = incorrect; document.getElementById('remainingCount').textContent = deck.length - answered.size; }
+function flipCard() { const scene = document.getElementById('cardScene'); scene.classList.toggle('flipped'); if (scene.classList.contains('flipped') && !answered.has(current)) document.getElementById('feedbackBtns').style.display = 'flex'; }
+function markCard(wasCorrect) { if (answered.has(current)) return; answered.add(current); if (wasCorrect) correct++; else incorrect++; document.getElementById('feedbackBtns').style.display = 'none'; updateScores(); updateProgress(); setTimeout(() => nextCard(), 300); }
+function nextCard() { if (current < deck.length - 1) { current++; renderCard(); } else { showDone(); } }
+function prevCard() { if (current > 0) { current--; renderCard(); } }
+function showDone() { document.getElementById('cardArea').style.display = 'none'; document.getElementById('controls').style.display = 'none'; const total = deck.length; const pct = total > 0 ? Math.round((correct / total) * 100) : 0; document.getElementById('doneScore').textContent = pct + '%'; document.getElementById('doneScore').style.color = pct >= 70 ? 'var(--green)' : pct >= 50 ? 'var(--orange)' : 'var(--red)'; document.getElementById('doneScreen').classList.add('visible'); }
+startQuiz();
+document.getElementById('cardScene').addEventListener('click', flipCard);
+document.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') prevCard(); else if (e.key === 'ArrowRight') nextCard(); else if (e.key === ' ') { e.preventDefault(); flipCard(); } });
+</script>
+</body>
+</html>

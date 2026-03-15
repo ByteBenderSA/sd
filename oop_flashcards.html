@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COMS3009A · Lecture 4 · Object Model Flashcards</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --border: #2e2e2e;
+    --orange: #f97316;
+    --blue: #38bdf8;
+    --green: #4ade80;
+    --red: #f87171;
+    --text: #f0f0f0;
+    --muted: #666;
+    --card-front: #1e1e1e;
+    --card-back: #141e2e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 16px;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -40%;
+    left: -20%;
+    width: 60%;
+    height: 60%;
+    background: radial-gradient(ellipse, rgba(249,115,22,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -30%;
+    right: -10%;
+    width: 50%;
+    height: 50%;
+    background: radial-gradient(ellipse, rgba(56,189,248,0.05) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-decoration: none;
+    margin-bottom: 24px;
+    position: relative;
+    z-index: 1;
+  }
+  .back-link:hover { color: var(--orange); }
+
+  header {
+    width: 100%;
+    max-width: 720px;
+    margin-bottom: 40px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .course-tag {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--orange);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  h1 span { color: var(--orange); }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 8px;
+    letter-spacing: 0.05em;
+  }
+
+  .progress-wrap {
+    width: 100%;
+    max-width: 720px;
+    margin-bottom: 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    letter-spacing: 0.05em;
+  }
+
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--orange), var(--blue));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  .score-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    letter-spacing: 0.05em;
+  }
+
+  .chip .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+  }
+
+  .chip.correct .dot { background: var(--green); }
+  .chip.incorrect .dot { background: var(--red); }
+  .chip.remaining .dot { background: var(--muted); }
+
+  .card-area {
+    width: 100%;
+    max-width: 720px;
+    position: relative;
+    z-index: 1;
+    margin-bottom: 32px;
+  }
+
+  .card-scene {
+    width: 100%;
+    height: 320px;
+    position: relative;
+    cursor: pointer;
+  }
+
+  .card-face {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow-y: auto;
+    transition: opacity 0.4s ease, visibility 0.4s ease, transform 0.4s ease;
+  }
+
+  .card-front {
+    background: var(--card-front);
+    z-index: 2;
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1);
+  }
+
+  .card-scene.flipped .card-front {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: scale(0.98);
+  }
+
+  .card-back {
+    background: var(--card-back);
+    border-color: #1e3a5f;
+    z-index: 1;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: scale(0.98);
+  }
+
+  .card-scene.flipped .card-back {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: scale(1);
+  }
+
+  .card-label {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-label::before {
+    content: '';
+    display: block;
+    width: 16px; height: 1px;
+    background: var(--muted);
+  }
+
+  .card-front .card-label { color: var(--orange); }
+  .card-front .card-label::before { background: var(--orange); }
+  .card-back .card-label { color: var(--blue); }
+  .card-back .card-label::before { background: var(--blue); }
+
+  .card-question {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(18px, 3vw, 26px);
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+
+  .card-answer {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #c8d8e8;
+  }
+
+  .card-answer strong {
+    color: var(--blue);
+    font-weight: 500;
+  }
+
+  .card-answer em { color: var(--orange); font-style: italic; }
+
+  .card-answer code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    background: rgba(255,255,255,0.08);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: #b0c4e8;
+  }
+
+  .card-answer ul {
+    padding-left: 18px;
+    margin-top: 8px;
+  }
+
+  .card-answer li { margin-bottom: 6px; }
+
+  .flip-hint {
+    margin-top: 24px;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .flip-hint svg { opacity: 0.5; }
+
+  .controls {
+    width: 100%;
+    max-width: 720px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn:hover { border-color: var(--orange); color: var(--orange); }
+
+  .btn.primary {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: #000;
+    font-weight: 500;
+  }
+
+  .btn.primary:hover { background: #fb923c; border-color: #fb923c; color: #000; }
+
+  .btn.good {
+    background: transparent;
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  .btn.good:hover { background: rgba(74,222,128,0.1); }
+
+  .btn.bad {
+    background: transparent;
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  .btn.bad:hover { background: rgba(248,113,113,0.1); }
+
+  .spacer { flex: 1; }
+
+  .feedback-btns {
+    display: flex;
+    gap: 8px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .filter-row {
+    width: 100%;
+    max-width: 720px;
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+  }
+
+  .filter-btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .filter-btn.active {
+    border-color: var(--orange);
+    color: var(--orange);
+    background: rgba(249,115,22,0.08);
+  }
+
+  .done-screen {
+    width: 100%;
+    max-width: 720px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 48px 40px;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    display: none;
+  }
+
+  .done-screen.visible { display: block; }
+
+  .done-score {
+    font-family: 'Syne', sans-serif;
+    font-size: 72px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .done-label {
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+
+  .done-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .card-area.entering .card-scene {
+    animation: slideIn 0.3s ease forwards;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;position:relative;z-index:1;flex-wrap:wrap;">
+  <a href="index.html" class="back-link" style="margin-bottom:0">← Back to lectures</a>
+  <a href="oop-mcquiz.html" class="back-link" style="margin-bottom:0;color:var(--orange)">📝 Take quiz</a>
+</div>
+<header>
+  <div class="course-tag">COMS 3009A · Lecture 4</div>
+  <h1>Object<br><span>Model</span></h1>
+  <div class="subtitle">// tap card to flip · mark got it / missed · Space to flip · ← → to move</div>
+</header>
+
+<div class="filter-row" id="filterRow"></div>
+
+<div class="progress-wrap">
+  <div class="progress-info">
+    <span id="progressText">Card 1 of 32</span>
+    <span id="progressPct">0%</span>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill" style="width:0%"></div>
+  </div>
+</div>
+
+<div class="score-row">
+  <div class="chip correct"><span class="dot"></span><span id="correctCount">0</span> got it</div>
+  <div class="chip incorrect"><span class="dot"></span><span id="incorrectCount">0</span> missed</div>
+  <div class="chip remaining"><span class="dot"></span><span id="remainingCount">32</span> left</div>
+</div>
+
+<div class="card-area" id="cardArea">
+  <div class="card-scene" id="cardScene">
+    <div class="card-face card-front" id="cardFront">
+      <div class="card-label">Question</div>
+      <div class="card-question" id="cardQuestion">Loading...</div>
+      <div class="flip-hint">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        click to flip
+      </div>
+    </div>
+    <div class="card-face card-back" id="cardBack">
+      <div class="card-label">Answer</div>
+      <div class="card-answer" id="cardAnswer"></div>
+    </div>
+  </div>
+</div>
+
+<div class="controls" id="controls">
+  <button class="btn" id="prevBtn" onclick="prevCard()">← prev</button>
+  <button class="btn" id="shuffleBtn" onclick="shuffleDeck()">🔀 shuffle</button>
+  <div class="spacer"></div>
+  <div class="feedback-btns" id="feedbackBtns" style="display:none">
+    <button class="btn bad" onclick="markCard(false)">✗ missed</button>
+    <button class="btn good" onclick="markCard(true)">✓ got it</button>
+  </div>
+  <button class="btn primary" id="nextBtn" onclick="nextCard()">next →</button>
+</div>
+
+<div class="done-screen" id="doneScreen">
+  <div class="done-score" id="doneScore">—</div>
+  <div class="done-label">correct answers</div>
+  <div class="done-actions">
+    <button class="btn" onclick="restart()">↺ restart deck</button>
+    <a href="oop-mcquiz.html" class="btn primary">🔀 Start quiz</a>
+  </div>
+</div>
+
+<script>
+const CATEGORY_LABELS = { basics: 'OOP Basics', uml: 'UML', rel: 'Relationships', poly: 'Polymorphism', design: 'Design' };
+
+const ALL_CARDS = [
+  { category: 'basics', q: 'What is <strong>Object-Oriented Programming (OOP)</strong>?', a: 'A programming paradigm based on <strong>objects</strong> that contain both <strong>data</strong> (attributes/properties) and <strong>code</strong> (methods/functions). Objects are instances of classes.' },
+  { category: 'basics', q: 'What is <strong>Object-Oriented Design (OOD)</strong>?', a: 'The <strong>process of using objects and OOP when designing a software solution</strong>. It involves deciding how to structure a system as interacting objects.' },
+  { category: 'basics', q: "What is an object's <strong>interface</strong>?", a: 'The <strong>set of method signatures</strong> (name, params, return types) for that object. It defines what "services" a server object offers to client objects.' },
+  { category: 'basics', q: 'What is <strong>Information Hiding</strong>?', a: 'An object can <strong>hide its internal state (attributes)</strong> from the outside world, restricting access through its interface (methods only).' },
+  { category: 'basics', q: 'What is a <strong>client object</strong> vs a <strong>server object</strong>?', a: 'The <strong>client object</strong> is the one <em>calling</em> a method. The <strong>server object</strong> is the one <em>receiving and executing</em> the method call. The method call itself is the "message".' },
+  { category: 'basics', q: 'What is a <strong>method signature</strong>?', a: "A method's unique identification: its <strong>name, parameters, and types</strong>. Objects don't accept arbitrary calls — only those matching defined method signatures." },
+  { category: 'basics', q: 'What is <strong>"on-demand" interface design</strong>?', a: 'Interfaces are <strong>pulled into existence from the needs of client objects</strong>, rather than pushing out features we think a class should have. Design from the client\'s perspective.' },
+  { category: 'basics', q: 'What is <strong>modular programming</strong>?', a: 'A design technique that emphasizes <strong>separating a program\'s functionality into independent, interchangeable modules (packages)</strong>.' },
+  { category: 'basics', q: 'Key difference: <strong>Modules vs Objects</strong>?', a: 'Modules are <strong>loose groupings</strong> of subprograms and data — data is accessible "promiscuously". Objects <strong>encapsulate data</strong> behind methods, preventing misuse.' },
+  { category: 'uml', q: 'What does <strong>UML</strong> stand for, and what is it?', a: '<strong>Unified Modelling Language</strong> — a standardised visual language in software engineering used to represent a system\'s structure and behaviour through various diagram types.' },
+  { category: 'uml', q: 'Name the <strong>8 key UML diagram types</strong>.', a: '<strong>1.</strong> Class  <strong>2.</strong> Use Case  <strong>3.</strong> Sequence  <strong>4.</strong> Activity  <strong>5.</strong> State Machine  <strong>6.</strong> Component  <strong>7.</strong> Deployment  <strong>8.</strong> Package diagrams.' },
+  { category: 'uml', q: 'What are the <strong>3 compartments</strong> of a UML class box?', a: '<strong>1. Class Name</strong>  <br><strong>2. Attributes</strong> (with types)  <br><strong>3. Operations/Methods</strong> (with signatures)' },
+  { category: 'uml', q: 'In UML, what do the visibility symbols <code>+</code>, <code>-</code>, and <code>#</code> mean?', a: '<code>+</code> = <strong>Public</strong>  ·  <code>-</code> = <strong>Private</strong>  ·  <code>#</code> = <strong>Protected</strong>  ·  <code>~</code> = Package  ·  <code>/</code> = Derived' },
+  { category: 'uml', q: 'What UML line style represents <strong>Inheritance</strong>?', a: 'A <strong>solid line with a hollow (open) arrowhead</strong> pointing toward the base/parent class.' },
+  { category: 'uml', q: 'What UML line style represents <strong>Composition</strong>?', a: 'A <strong>solid line with a filled diamond</strong> at the whole/parent end.' },
+  { category: 'uml', q: 'What UML line style represents <strong>Aggregation</strong>?', a: 'A <strong>solid line with a hollow (open) diamond</strong> at the whole/parent end.' },
+  { category: 'uml', q: 'What UML line style represents <strong>Dependency</strong>?', a: 'A <strong>dashed line with an open arrowhead</strong>.' },
+  { category: 'uml', q: 'What UML line style represents a <strong>Realization/Implementation</strong>?', a: 'A <strong>dashed line with a hollow triangular arrowhead</strong>.' },
+  { category: 'rel', q: 'Define UML <strong>Association</strong> and give an example.', a: 'One object <strong>accesses the other</strong> in some way (calling a method, accessing an attribute). Can be bidirectional, unidirectional, or prohibited. <em>E.g. Owner feeds Pet.</em>' },
+  { category: 'rel', q: 'Define UML <strong>Inheritance (Generalisation)</strong> and give an example.', a: 'An object <strong>inherits the properties of another through class extension</strong>. An "<em>is-a</em>" relationship. <em>E.g. A Cat is a type of Animal.</em>' },
+  { category: 'rel', q: 'Define UML <strong>Composition</strong> and give an example.', a: 'An object <strong>references another as an instance variable</strong>. A "<em>has-a</em>" relationship where the child <strong>cannot exist without the parent</strong>. <em>E.g. Book has Pages.</em>' },
+  { category: 'rel', q: 'How does <strong>Aggregation</strong> differ from <strong>Composition</strong>?', a: '<strong>Aggregation</strong>: child can exist <em>without</em> the parent. <strong>Composition</strong>: child <em>cannot</em> exist without the parent. <em>E.g. Engine aggregated by Car vs Page composed into Book.</em>' },
+  { category: 'rel', q: 'Why is <strong>Composition often preferred over Inheritance</strong>?', a: 'Composition is <strong>more adaptive to change</strong>. Changes in the base class are easily <em>contained</em> and hidden from clients of the front-end class. Inheritance propagates changes broadly and risks introducing bugs.' },
+  { category: 'poly', q: 'What is <strong>Polymorphism</strong> in OOP?', a: 'The ability of objects of <strong>different classes to be treated as objects of a common supertype</strong>. Methods can be invoked uniformly on different objects even if behaviour differs.' },
+  { category: 'poly', q: 'What is <strong>Compile-time (Static) Polymorphism</strong>?', a: 'The method to call is decided <strong>at compile time</strong>. Achieved through <strong>method overloading and operator overloading</strong> (ad-hoc polymorphism).' },
+  { category: 'poly', q: 'What is <strong>Runtime (Dynamic) Polymorphism</strong>?', a: 'The method to call is decided <strong>at runtime</strong> based on the object\'s type. Achieved through <strong>method overriding and interface implementation</strong> (subtyping).' },
+  { category: 'poly', q: 'What is <strong>Duck Typing</strong>?', a: 'An object\'s <strong>type/class is less important than the methods it defines</strong>. If an object supports the required methods, it\'s treated as the expected type. "If it walks like a duck and quacks like a duck, it\'s a duck."' },
+  { category: 'poly', q: 'What is <strong>Subtyping polymorphism</strong>?', a: 'Code written for a <strong>supertype</strong> will also work on any <strong>subtype</strong>. Often achieved through inheritance. <em>E.g. a method accepting Animal works for both Cat and Dog.</em>' },
+  { category: 'poly', q: 'What is <strong>Ad-hoc polymorphism (method overloading)</strong>?', a: 'A single method name has <strong>multiple implementations depending on the arguments</strong>. <em>E.g. <code>add(int, int)</code> and <code>add(int, int, int)</code> — same name, different signatures.</em>' },
+  { category: 'poly', q: 'Pros and Cons of <strong>Polymorphism</strong>?', a: '<strong>Pros:</strong> code reuse, smaller codebase, improved modularity. <strong>Cons:</strong> increased complexity, harder to read (unclear which implementation runs), dynamic dispatch can be slower.' },
+  { category: 'design', q: 'What is <strong>Traceability</strong> in software design?', a: 'The ability to trace a system\'s evolution <strong>step-by-step from individual requirements to blocks of code</strong>. You should always be able to answer: "why is this here?"' },
+  { category: 'design', q: 'What is <strong>Test-Driven Development (TDD)</strong>?', a: 'Software requirements are <strong>converted to test cases before software is fully developed</strong>. Every development step starts with a plan for how to verify the result.' },
+  { category: 'design', q: 'What is <strong>Measurability</strong> in OO design?', a: 'Measuring both <strong>software quality</strong> (usage stats, bugs, performance) and <strong>development productivity</strong> (scrum points, burndown charts).' },
+  { category: 'design', q: 'What are <strong>Security risks</strong> in software design?', a: 'Security issues arise from <strong>poorly designed/exploitable code</strong> and <strong>interconnectivity</strong> (one compromised system can compromise connected systems). Security needs may conflict with usability.' },
+  { category: 'design', q: 'Why use <strong>Object-Oriented over Process-Oriented</strong> design?', a: 'OO is <strong>organisation-centric and scales to large problems</strong> through modularity, reusability, and encapsulation. Process-oriented is more intuitive but doesn\'t scale as well.' },
+  { category: 'design', q: 'Name the <strong>5 key methodological factors</strong> for designing OO systems well.', a: '<strong>1.</strong> Agility (e.g. Scrum)  <strong>2.</strong> Traceability  <strong>3.</strong> Testability  <strong>4.</strong> Measurability  <strong>5.</strong> Security' },
+];
+
+let deck = [];
+let current = 0;
+let flipped = false;
+let correct = 0;
+let incorrect = 0;
+let answered = new Set();
+let activeCategory = 'All';
+
+const categoryKeys = ['All', ...new Set(ALL_CARDS.map(c => c.category))];
+const categories = categoryKeys.map(k => k === 'All' ? 'All' : (CATEGORY_LABELS[k] || k));
+
+function buildFilters() {
+  const row = document.getElementById('filterRow');
+  row.innerHTML = '';
+  categoryKeys.forEach((key, i) => {
+    const label = categories[i];
+    const btn = document.createElement('button');
+    btn.className = 'filter-btn' + (key === 'All' ? ' active' : '');
+    btn.textContent = label;
+    btn.onclick = () => {
+      activeCategory = key;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      resetDeck();
+    };
+    row.appendChild(btn);
+  });
+}
+
+function resetDeck() {
+  deck = activeCategory === 'All' ? [...ALL_CARDS] : ALL_CARDS.filter(c => c.category === activeCategory);
+  current = 0;
+  flipped = false;
+  correct = 0;
+  incorrect = 0;
+  answered.clear();
+  document.getElementById('doneScreen').classList.remove('visible');
+  document.getElementById('cardArea').style.display = '';
+  document.getElementById('controls').style.display = '';
+  renderCard();
+  updateScores();
+}
+
+function renderCard() {
+  if (current >= deck.length) { showDone(); return; }
+  const card = deck[current];
+  document.getElementById('cardQuestion').innerHTML = card.q;
+  document.getElementById('cardAnswer').innerHTML = card.a;
+
+  const scene = document.getElementById('cardScene');
+  scene.classList.remove('flipped');
+  flipped = false;
+
+  document.getElementById('feedbackBtns').style.display = 'none';
+
+  const area = document.getElementById('cardArea');
+  area.classList.remove('entering');
+  void area.offsetWidth;
+  area.classList.add('entering');
+
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = deck.length;
+  const done = answered.size;
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('progressText').textContent = `Card ${current + 1} of ${total}`;
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+function updateScores() {
+  document.getElementById('correctCount').textContent = correct;
+  document.getElementById('incorrectCount').textContent = incorrect;
+  document.getElementById('remainingCount').textContent = deck.length - answered.size;
+}
+
+function flipCard() {
+  const scene = document.getElementById('cardScene');
+  scene.classList.toggle('flipped');
+  flipped = scene.classList.contains('flipped');
+  if (flipped && !answered.has(current)) {
+    document.getElementById('feedbackBtns').style.display = 'flex';
+  }
+}
+
+function markCard(wasCorrect) {
+  if (answered.has(current)) return;
+  answered.add(current);
+  if (wasCorrect) correct++; else incorrect++;
+  document.getElementById('feedbackBtns').style.display = 'none';
+  updateScores();
+  updateProgress();
+  setTimeout(() => nextCard(), 300);
+}
+
+function nextCard() {
+  if (current < deck.length - 1) {
+    current++;
+    renderCard();
+  } else if (answered.size === deck.length) {
+    showDone();
+  }
+}
+
+function prevCard() {
+  if (current > 0) { current--; renderCard(); }
+}
+
+function showDone() {
+  document.getElementById('cardArea').style.display = 'none';
+  document.getElementById('controls').style.display = 'none';
+  const total = deck.length;
+  const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+  document.getElementById('doneScore').textContent = pct + '%';
+  document.getElementById('doneScore').style.color = pct >= 70 ? 'var(--green)' : pct >= 50 ? 'var(--orange)' : 'var(--red)';
+  document.getElementById('doneScreen').classList.add('visible');
+}
+
+function shuffleDeck() {
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  current = 0;
+  renderCard();
+  updateProgress();
+}
+
+function startQuiz() {
+  resetDeck();
+  shuffleDeck();
+}
+
+function restart() {
+  resetDeck();
+}
+
+buildFilters();
+resetDeck();
+document.getElementById('cardScene').addEventListener('click', flipCard);
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowLeft') prevCard();
+  else if (e.key === 'ArrowRight') nextCard();
+  else if (e.key === ' ') { e.preventDefault(); flipCard(); }
+});
+</script>
+</body>
+</html>

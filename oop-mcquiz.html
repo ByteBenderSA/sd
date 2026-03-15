@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COMS3009A · Lecture 4 — Multiple Choice Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0f0f0f; --surface:#1a1a1a; --border:#2e2e2e; --orange:#f97316; --blue:#38bdf8; --green:#4ade80; --red:#f87171; --text:#f0f0f0; --muted:#666; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'IBM Plex Mono', monospace; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 32px 16px; overflow-x: hidden; }
+  body::before { content: ''; position: fixed; top: -40%; left: -20%; width: 60%; height: 60%; background: radial-gradient(ellipse, rgba(249,115,22,0.06) 0%, transparent 70%); pointer-events: none; z-index: 0; }
+  body::after { content: ''; position: fixed; bottom: -30%; right: -10%; width: 50%; height: 50%; background: radial-gradient(ellipse, rgba(56,189,248,0.05) 0%, transparent 70%); pointer-events: none; z-index: 0; }
+  .back-link { display: inline-flex; font-size: 11px; letter-spacing: 0.1em; color: var(--muted); text-decoration: none; margin-bottom: 24px; z-index: 1; }
+  .back-link:hover { color: var(--orange); }
+  header { width: 100%; max-width: 720px; margin-bottom: 24px; z-index: 1; }
+  .course-tag { font-size: 11px; letter-spacing: 0.2em; color: var(--orange); text-transform: uppercase; margin-bottom: 8px; }
+  h1 { font-family: 'Syne', sans-serif; font-size: clamp(26px, 4vw, 40px); font-weight: 800; letter-spacing: -0.02em; }
+  h1 span { color: var(--orange); }
+  .subtitle { color: var(--muted); font-size: 12px; margin-top: 8px; }
+  .progress-wrap, .score-row, .quiz-area, .controls { width: 100%; max-width: 720px; margin-bottom: 24px; z-index: 1; }
+  .progress-info { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+  .progress-bar { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--orange), var(--blue)); border-radius: 2px; transition: width 0.4s ease; }
+  .score-row { display: flex; gap: 12px; }
+  .chip { display: flex; align-items: center; gap: 6px; font-size: 11px; padding: 5px 12px; border-radius: 100px; border: 1px solid var(--border); background: var(--surface); }
+  .chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+  .question-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px 32px; margin-bottom: 24px; }
+  .question-box .label { font-size: 10px; letter-spacing: 0.2em; color: var(--orange); text-transform: uppercase; margin-bottom: 12px; }
+  .question-box .q { font-family: 'Syne', sans-serif; font-size: clamp(18px, 2.8vw, 24px); font-weight: 700; line-height: 1.35; }
+  .options { display: flex; flex-direction: column; gap: 12px; }
+  .mc-option { display: block; width: 100%; text-align: left; padding: 16px 20px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; transition: border-color 0.2s, background 0.2s; font-size: 14px; line-height: 1.6; }
+  .mc-option:hover { border-color: var(--blue); }
+  .mc-option .opt-letter { font-weight: 700; color: var(--muted); margin-right: 10px; }
+  .mc-option .opt-text { display: inline; }
+  .mc-option.mc-correct { border-color: var(--green); background: rgba(74,222,128,0.12); }
+  .mc-option.mc-wrong { border-color: var(--red); background: rgba(248,113,113,0.12); }
+  .mc-option.mc-locked { pointer-events: none; cursor: default; }
+  .mc-option .opt-content { max-height: 200px; overflow-y: auto; }
+  .mc-option .opt-content ul { padding-left: 18px; margin: 6px 0 0 0; }
+  .mc-option .opt-content li { margin-bottom: 4px; }
+  .mc-option .opt-content strong { color: var(--blue); }
+  .question-box .q code, .mc-option .opt-content code { font-family: 'IBM Plex Mono', monospace; font-size: 0.9em; background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; }
+  .feedback-msg { margin-top: 16px; padding: 12px 16px; border-radius: 8px; font-size: 13px; display: none; }
+  .feedback-msg.show { display: block; }
+  .feedback-msg.correct { background: rgba(74,222,128,0.15); border: 1px solid var(--green); color: var(--green); }
+  .feedback-msg.incorrect { background: rgba(248,113,113,0.15); border: 1px solid var(--red); color: var(--red); }
+  .controls { display: flex; justify-content: flex-end; }
+  .btn { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.08em; padding: 10px 20px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; transition: all 0.2s; text-decoration: none; display: inline-block; }
+  .btn:hover { border-color: var(--orange); color: var(--orange); }
+  .btn.primary { background: var(--orange); border-color: var(--orange); color: #000; font-weight: 500; }
+  .btn.primary:hover { filter: brightness(1.1); color: #000; }
+  .btn.hidden { display: none; }
+  .done-screen { width: 100%; max-width: 720px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 48px 40px; text-align: center; z-index: 1; display: none; }
+  .done-screen.visible { display: block; }
+  .done-score { font-family: 'Syne', sans-serif; font-size: 72px; font-weight: 800; line-height: 1; margin-bottom: 8px; }
+  .done-label { color: var(--muted); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 32px; }
+  .done-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<a href="oop_flashcards.html" class="back-link">← Back to Lecture 4</a>
+<header>
+  <div class="course-tag">COMS 3009A · Lecture 4</div>
+  <h1>Object Model — <span>Quiz</span></h1>
+  <div class="subtitle">// multiple choice · pick the correct answer</div>
+</header>
+<div class="progress-wrap">
+  <div class="progress-info">
+    <span id="progressText">Question 1 of 14</span>
+    <span id="progressPct">0%</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+</div>
+<div class="score-row">
+  <div class="chip"><span class="dot"></span><span id="correctCount">0</span> correct</div>
+</div>
+<div class="quiz-area" id="quizArea">
+  <div class="question-box">
+    <div class="label">Question</div>
+    <div class="q" id="questionText">Loading...</div>
+  </div>
+  <div class="options" id="optionsContainer"></div>
+  <div class="feedback-msg" id="feedbackMsg"></div>
+</div>
+<div class="controls" id="controls">
+  <button class="btn primary hidden" id="nextBtn" onclick="nextQuestion()">Next question →</button>
+</div>
+<div class="done-screen" id="doneScreen">
+  <div class="done-score" id="doneScore">—</div>
+  <div class="done-label">Quiz complete</div>
+  <div class="done-actions">
+    <a href="oop_flashcards.html" class="btn">← Back to Lecture 4</a>
+    <button class="btn primary" onclick="tryAgain()">🔀 Try again</button>
+  </div>
+</div>
+<script>
+// Exam-style: application, scenario, design decisions — not definition recall
+const MCQ_QUESTIONS = [
+  { q: "You are designing a system where a <code>Car</code> has an <code>Engine</code>. The engine can be removed and reused in another car. In UML, how should this relationship be modelled?", options: ["Composition — filled diamond; Engine cannot exist without Car", "Aggregation — hollow diamond; Engine can exist independently of Car", "Inheritance — Car extends Engine", "Dependency — dashed arrow from Car to Engine"], correct: 1 },
+  { q: "A method is written to accept a parameter of type <code>Animal</code>. At runtime it receives a <code>Dog</code> and the correct overridden method runs. What concept is this?", options: ["Compile-time (static) polymorphism — method overloading", "Runtime (dynamic) polymorphism — the actual object type determines which method runs", "Duck typing", "Information hiding"], correct: 1 },
+  { q: "Why is composition often preferred over inheritance when you expect the design to change?", options: ["Composition is faster at runtime", "Composition contains the impact of change; inheritance propagates changes to all subclasses", "Inheritance cannot be used in UML", "Composition uses less memory"], correct: 1 },
+  { q: "You have two methods: <code>add(int a, int b)</code> and <code>add(int a, int b, int c)</code>. The compiler chooses which to call from the argument count. What is this?", options: ["Runtime polymorphism", "Subtyping", "Ad-hoc polymorphism (method overloading) — same name, different signatures", "Duck typing"], correct: 2 },
+  { q: "'On-demand' interface design means interfaces are pulled into existence from the needs of clients. What is the main benefit?", options: ["Fewer classes", "Design is driven by how the object will be used, not by guessing what it should offer", "Faster compilation", "No need for UML"], correct: 1 },
+  { q: "In a UML class diagram, you see a solid line with a filled diamond at one end. What does this represent?", options: ["Inheritance (is-a)", "Composition (has-a, child cannot outlive parent)", "Aggregation (has-a, child can exist independently)", "Dependency"], correct: 1 },
+  { q: "What is the key difference between a module and an object in terms of data access?", options: ["Modules have more methods", "Objects encapsulate data behind an interface; modules often expose data more freely", "Objects cannot have state", "Modules are used only in C"], correct: 1 },
+  { q: "Traceability in OO design means you can trace from requirements to code. Why does this matter when maintaining a system?", options: ["It makes the code run faster", "You can answer 'why is this here?' and justify or safely change code", "It is required for compilation", "It replaces the need for tests"], correct: 1 },
+  { q: "A class exposes only its method signatures (name, parameters, return type) and hides its attributes. What principle is this?", options: ["Polymorphism", "Information hiding — internal state is hidden; access is through the interface", "Inheritance", "Aggregation"], correct: 1 },
+  { q: "When would you choose object-oriented design over process-oriented design for a large system?", options: ["When you need the fastest possible execution", "When the system is large and you need modularity, reuse, and encapsulation to scale", "When you have no requirements", "When the client prefers flowcharts"], correct: 1 },
+  { q: "In UML, visibility <code>-</code> (minus) on an attribute means:", options: ["Public — visible to all", "Private — visible only within the class", "Protected — visible to class and subclasses", "Package"], correct: 1 },
+  { q: "Duck typing says 'if it walks like a duck and quacks like a duck, it's a duck.' In design terms, what matters most?", options: ["The declared class of the object", "The methods the object supports — type is less important than behaviour", "The number of attributes", "The UML diagram"], correct: 1 },
+  { q: "Which methodological factor ensures you can link a piece of code back to the requirement it implements?", options: ["Agility only", "Traceability", "Measurability only", "Security only"], correct: 1 },
+  { q: "The client object calls a method on the server object. The method call is sometimes called the 'message.' Who executes the method?", options: ["The client", "The server — it receives the call and executes the method", "Neither; it is asynchronous", "The compiler"], correct: 1 }
+];
+function shuffle(arr) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+let deck = [];
+let current = 0;
+let correctCount = 0;
+let currentOptions = [];
+let answered = false;
+
+function startQuiz() {
+  deck = shuffle(MCQ_QUESTIONS);
+  current = 0;
+  correctCount = 0;
+  document.getElementById('doneScreen').classList.remove('visible');
+  document.getElementById('quizArea').style.display = '';
+  document.getElementById('controls').style.display = '';
+  document.getElementById('nextBtn').classList.add('hidden');
+  renderQuestion();
+  updateProgress();
+}
+
+function tryAgain() { startQuiz(); }
+
+function renderQuestion() {
+  if (current >= deck.length) { showDone(); return; }
+  answered = false;
+  const item = deck[current];
+  document.getElementById('questionText').innerHTML = item.q;
+  const letters = ['A', 'B', 'C', 'D'];
+  const order = shuffle([0, 1, 2, 3]);
+  currentOptions = order.map(i => ({ text: item.options[i], correct: i === item.correct }));
+  const container = document.getElementById('optionsContainer');
+  container.innerHTML = '';
+  currentOptions.forEach((opt, i) => {
+    const div = document.createElement('button');
+    div.type = 'button';
+    div.className = 'mc-option';
+    div.dataset.index = i;
+    div.innerHTML = '<span class="opt-letter">' + letters[i] + '.</span><span class="opt-content">' + opt.text + '</span>';
+    div.addEventListener('click', () => pickOption(i));
+    container.appendChild(div);
+  });
+  document.getElementById('feedbackMsg').classList.remove('show', 'correct', 'incorrect');
+  updateProgress();
+}
+
+function pickOption(index) {
+  if (answered) return;
+  answered = true;
+  const opt = currentOptions[index];
+  if (opt.correct) correctCount++;
+  const options = document.querySelectorAll('.mc-option');
+  options.forEach((el, i) => {
+    el.classList.add('mc-locked');
+    if (currentOptions[i].correct) el.classList.add('mc-correct');
+    else if (i === index) el.classList.add('mc-wrong');
+  });
+  const msg = document.getElementById('feedbackMsg');
+  msg.classList.add('show');
+  if (opt.correct) { msg.classList.add('correct'); msg.textContent = 'Correct!'; }
+  else { msg.classList.add('incorrect'); msg.textContent = 'Incorrect.'; }
+  document.getElementById('correctCount').textContent = correctCount;
+  document.getElementById('nextBtn').classList.remove('hidden');
+}
+
+function nextQuestion() {
+  current++;
+  renderQuestion();
+}
+
+function updateProgress() {
+  const total = deck.length;
+  const done = current;
+  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+  document.getElementById('progressText').textContent = 'Question ' + (current + 1) + ' of ' + total;
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('correctCount').textContent = correctCount;
+}
+
+function showDone() {
+  document.getElementById('quizArea').style.display = 'none';
+  document.getElementById('controls').style.display = 'none';
+  const total = deck.length;
+  const pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+  document.getElementById('doneScore').textContent = pct + '%';
+  document.getElementById('doneScore').style.color = pct >= 70 ? 'var(--green)' : pct >= 50 ? 'var(--orange)' : 'var(--red)';
+  document.getElementById('doneScreen').classList.add('visible');
+}
+
+startQuiz();
+document.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' && answered) nextQuestion(); });
+</script>
+</body>
+</html>
