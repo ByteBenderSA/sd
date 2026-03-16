@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XXXXXXXXXX');</script>
 <title>COMS3009A · Lecture 3 — Multiple Choice Quiz</title>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -67,7 +69,7 @@
 </header>
 <div class="progress-wrap">
   <div class="progress-info">
-    <span id="progressText">Question 1 of 14</span>
+    <span id="progressText">Loading...</span>
     <span id="progressPct">0%</span>
   </div>
   <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
@@ -110,7 +112,29 @@ const MCQ_QUESTIONS = [
   { q: "State-based testing uses states, events, actions, and transitions. What is a <strong>guard</strong>?", options: ["A state the object can be in", "A condition that determines whether a transition fires", "The output after an event", "The initial state"], correct: 1 },
   { q: "Why is Top-Down integration testing useful for catching design flaws early?", options: ["It tests the database first", "It tests high-level behaviour first, so interface or design issues show up before low-level code is done", "It does not need stubs", "It is the same as Big Bang"], correct: 1 },
   { q: "Black-box testing is based on the specification (inputs and expected behaviour) without viewing the code. What is a key advantage?", options: ["It always achieves 100% path coverage", "The tester does not need source code; tests reflect user-visible behaviour", "It replaces the need for unit tests", "It is faster than white-box"], correct: 1 },
-  { q: "A unit test should follow Arrange–Act–Assert (or Set up–Act–Verify). What does the Act step do?", options: ["Initialise the fixture and mocks", "Invoke the operation being tested", "Tear down resources", "Run the full system"], correct: 1 }
+  { q: "A unit test should follow Arrange–Act–Assert (or Set up–Act–Verify). What does the Act step do?", options: ["Initialise the fixture and mocks", "Invoke the operation being tested", "Tear down resources", "Run the full system"], correct: 1 },
+  { q: "You have 100% statement coverage but only 60% branch coverage. What does this tell you?", options: ["All branches have been fully tested", "Some decision outcomes have never been exercised", "Coverage tools are misconfigured", "Branch coverage can never exceed statement coverage"], correct: 1 },
+  { q: "A team frequently changes the UI but rarely the backend. Which test type is most fragile (likely to break often) under these changes?", options: ["Unit tests for domain logic", "End-to-end UI/system tests that click through the interface", "Performance tests on the database", "Static analysis checks"], correct: 1 },
+  { q: "Which scenario best illustrates regression testing?", options: ["Testing a new feature's basic functionality once", "Re-running an existing suite after a code change to ensure previously working features still behave correctly", "Load testing under peak traffic", "Exploratory testing of a prototype"], correct: 1 },
+  { q: "You are testing a REST API endpoint. Which of the following is a good black-box test?", options: ["Inspecting internal helper functions", "Checking that valid requests return correct HTTP status codes and response bodies", "Measuring cyclomatic complexity", "Reviewing code style"], correct: 1 },
+  { q: "A smoke test suite is typically run:", options: ["Once at the end of the project", "After major changes only", "On each build to quickly check that the system is not obviously broken", "Only in production"], correct: 2 },
+  { q: "Which statement about mocks vs stubs is most accurate?", options: ["Mocks and stubs are identical", "A stub provides canned responses; a mock also verifies how it was used (interactions)", "Mocks are only used in integration tests", "Stubs are only for performance testing"], correct: 1 },
+  { q: "Why can 100% test coverage still leave serious bugs in a system?", options: ["Coverage tools are inaccurate", "Coverage measures what lines were executed, not whether assertions checked the right behaviour or all input combinations", "High coverage is mathematically impossible", "Coverage ignores branches"], correct: 1 },
+  { q: "An acceptance test for a user story should be owned primarily by:", options: ["The database administrator alone", "The product owner/business stakeholder, often written in collaboration with developers/testers", "Only the QA team", "Operations (DevOps) engineers"], correct: 1 },
+  { q: "In continuous integration, long-running UI tests are flaky and slow. What is a reasonable strategy?", options: ["Remove all tests from CI", "Move slow, brittle tests to a nightly pipeline and keep fast, reliable tests (unit/integration) on each commit", "Only run tests locally", "Ignore failing tests if the code looks fine"], correct: 1 },
+  { q: "Which of these best describes exploratory testing?", options: ["Executing a fixed script of test cases", "Ad-hoc, unguided clicking around", "Simultaneously learning, designing tests, and executing them based on findings", "Only using random test data generators"], correct: 2 },
+  { q: "You design tests using equivalence partitioning. What is the main goal?", options: ["Test every possible input value", "Group inputs that are expected to behave similarly and test representatives from each group", "Test only boundary values", "Focus solely on performance"], correct: 1 },
+  { q: "A test oracle is best described as:", options: ["A database of test inputs", "The mechanism or source that tells you whether the output of a test is correct", "A type of performance test", "A static analysis tool"], correct: 1 },
+  { q: "Why is it often better to have many small, focused tests than a few very large ones?", options: ["Small tests are always faster, regardless of what they do", "Small tests isolate behaviour, making failures easier to diagnose and reducing flakiness", "Large tests cannot use mocks", "Coverage tools require small tests"], correct: 1 },
+  { q: "You are adding logging code. Which tests are most likely to need updating?", options: ["Well-written unit tests that assert business behaviour, not log messages", "Tests that assert on specific log formats or exact console output", "Performance tests", "Security penetration tests"], correct: 1 },
+  { q: "A developer argues that manual exploratory testing is unnecessary because automated tests exist. What is a good counter-argument?", options: ["Exploratory testing is cheaper than automation", "Automation checks known behaviours; exploratory testing can find unexpected issues and usability problems", "Automation cannot be trusted", "Exploratory testing replaces unit tests"], correct: 1 },
+  { q: "Which situation best calls for performance (non-functional) testing?", options: ["Validating that an endpoint returns correct JSON", "Checking UI colours", "Ensuring the system still responds within acceptable time under high concurrent load", "Verifying boundary values of a function"], correct: 2 },
+  { q: "When writing tests for a function that interacts with a third-party payment service, which approach is usually best for unit tests?", options: ["Call the real payment API in each test", "Use a mock or fake implementation of the payment service to simulate responses", "Skip tests for this function", "Only test the payment provider's sandbox"], correct: 1 },
+  { q: "What is the main benefit of having tests run as part of a pre-commit hook (before pushing)?", options: ["Ensuring tests only run on CI", "Catching obvious regressions early on the developer's machine, reducing broken builds", "Replacing code reviews", "Making commits slower on purpose"], correct: 1 },
+  { q: "Boundary value analysis suggests which of the following sets of tests for an input range of 1–10 (inclusive)?", options: ["1, 5, 10", "0, 1, 2, 9, 10, 11", "1, 2, 3", "5 only"], correct: 1 },
+  { q: "Which of these is a key risk of relying only on system/end-to-end tests without unit or integration tests?", options: ["Too many mocks", "Bugs are always found immediately", "Failures are harder to debug because they give little information about which component is at fault", "Coverage is guaranteed to be 100%"], correct: 2 },
+  { q: "In a layered architecture (UI → Service → Repository), which layer is usually the focus of system tests?", options: ["Individual repository methods only", "Database schema validation", "The application as a whole via the UI or public API, exercising all layers together", "Isolated helper functions"], correct: 2 },
+  { q: "A flaky test sometimes passes and sometimes fails with no code changes. Which is the BEST first action?", options: ["Delete the test", "Quarantine or fix the test by identifying and removing sources of nondeterminism (timing, randomness, shared state)", "Ignore all failures from that test", "Disable the entire test suite"], correct: 1 }
 ];
 function shuffle(arr) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 let deck = [];
