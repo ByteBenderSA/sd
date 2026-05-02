@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XXXXXXXXXX');</script>
+<title>COMS3009A · Lecture 5 — Multiple Choice Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0f0f0f; --surface:#1a1a1a; --border:#2e2e2e; --orange:#f97316; --blue:#38bdf8; --green:#4ade80; --red:#f87171; --text:#f0f0f0; --muted:#666; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'IBM Plex Mono', monospace; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 32px 16px; overflow-x: hidden; }
+  body::before { content: ''; position: fixed; top: -40%; left: -20%; width: 60%; height: 60%; background: radial-gradient(ellipse, rgba(249,115,22,0.06) 0%, transparent 70%); pointer-events: none; z-index: 0; }
+  body::after { content: ''; position: fixed; bottom: -30%; right: -10%; width: 50%; height: 50%; background: radial-gradient(ellipse, rgba(56,189,248,0.05) 0%, transparent 70%); pointer-events: none; z-index: 0; }
+  .back-link { display: inline-flex; font-size: 11px; letter-spacing: 0.1em; color: var(--muted); text-decoration: none; margin-bottom: 24px; z-index: 1; }
+  .back-link:hover { color: var(--orange); }
+  header { width: 100%; max-width: 720px; margin-bottom: 24px; z-index: 1; }
+  .course-tag { font-size: 11px; letter-spacing: 0.2em; color: var(--orange); text-transform: uppercase; margin-bottom: 8px; }
+  h1 { font-family: 'Syne', sans-serif; font-size: clamp(26px, 4vw, 40px); font-weight: 800; letter-spacing: -0.02em; }
+  h1 span { color: var(--orange); }
+  .subtitle { color: var(--muted); font-size: 12px; margin-top: 8px; }
+  .progress-wrap, .score-row, .quiz-area, .controls { width: 100%; max-width: 720px; margin-bottom: 24px; z-index: 1; }
+  .progress-info { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+  .progress-bar { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--orange), var(--blue)); border-radius: 2px; transition: width 0.4s ease; }
+  .score-row { display: flex; gap: 12px; }
+  .chip { display: flex; align-items: center; gap: 6px; font-size: 11px; padding: 5px 12px; border-radius: 100px; border: 1px solid var(--border); background: var(--surface); }
+  .chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+  .question-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px 32px; margin-bottom: 24px; }
+  .question-box .label { font-size: 10px; letter-spacing: 0.2em; color: var(--orange); text-transform: uppercase; margin-bottom: 12px; }
+  .question-box .q { font-family: 'Syne', sans-serif; font-size: clamp(18px, 2.8vw, 24px); font-weight: 700; line-height: 1.35; }
+  .options { display: flex; flex-direction: column; gap: 12px; }
+  .mc-option { display: block; width: 100%; text-align: left; padding: 16px 20px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; transition: border-color 0.2s, background 0.2s; font-size: 14px; line-height: 1.6; }
+  .mc-option:hover { border-color: var(--blue); }
+  .mc-option .opt-letter { font-weight: 700; color: var(--muted); margin-right: 10px; }
+  .mc-option.mc-correct { border-color: var(--green); background: rgba(74,222,128,0.12); }
+  .mc-option.mc-wrong { border-color: var(--red); background: rgba(248,113,113,0.12); }
+  .mc-option.mc-locked { pointer-events: none; cursor: default; }
+  .mc-option .opt-content { max-height: 200px; overflow-y: auto; }
+  .mc-option .opt-content strong { color: var(--blue); }
+  .question-box .q code, .mc-option .opt-content code { font-family: 'IBM Plex Mono', monospace; font-size: 0.9em; background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; }
+  .feedback-msg { margin-top: 16px; padding: 12px 16px; border-radius: 8px; font-size: 13px; display: none; }
+  .feedback-msg.show { display: block; }
+  .feedback-msg.correct { background: rgba(74,222,128,0.15); border: 1px solid var(--green); color: var(--green); }
+  .feedback-msg.incorrect { background: rgba(248,113,113,0.15); border: 1px solid var(--red); color: var(--red); }
+  .controls { display: flex; justify-content: flex-end; }
+  .btn { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.08em; padding: 10px 20px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; transition: all 0.2s; text-decoration: none; display: inline-block; }
+  .btn:hover { border-color: var(--orange); color: var(--orange); }
+  .btn.primary { background: var(--orange); border-color: var(--orange); color: #000; font-weight: 500; }
+  .btn.primary:hover { filter: brightness(1.1); color: #000; }
+  .btn.hidden { display: none; }
+  .done-screen { width: 100%; max-width: 720px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 48px 40px; text-align: center; z-index: 1; display: none; }
+  .done-screen.visible { display: block; }
+  .done-score { font-family: 'Syne', sans-serif; font-size: 72px; font-weight: 800; line-height: 1; margin-bottom: 8px; }
+  .done-label { color: var(--muted); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 32px; }
+  .done-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<a href="lecture5.html" class="back-link">← Back to Lecture 5</a>
+<header>
+  <div class="course-tag">COMS 3009A · Lecture 5</div>
+  <h1>Software Architecture — <span>Quiz</span></h1>
+  <div class="subtitle">// multiple choice · pick the correct answer</div>
+</header>
+<div class="progress-wrap">
+  <div class="progress-info">
+    <span id="progressText">Question 1 of 14</span>
+    <span id="progressPct">0%</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+</div>
+<div class="score-row">
+  <div class="chip"><span class="dot"></span><span id="correctCount">0</span> correct</div>
+</div>
+<div class="quiz-area" id="quizArea">
+  <div class="question-box">
+    <div class="label">Question</div>
+    <div class="q" id="questionText">Loading...</div>
+  </div>
+  <div class="options" id="optionsContainer"></div>
+  <div class="feedback-msg" id="feedbackMsg"></div>
+</div>
+<div class="controls" id="controls">
+  <button class="btn primary hidden" id="nextBtn" onclick="nextQuestion()">Next question →</button>
+</div>
+<div class="done-screen" id="doneScreen">
+  <div class="done-score" id="doneScore">—</div>
+  <div class="done-label">Quiz complete</div>
+  <div class="done-actions">
+    <a href="lecture5.html" class="btn">← Back to Lecture 5</a>
+    <button class="btn primary" onclick="tryAgain()">🔀 Try again</button>
+  </div>
+</div>
+<script>
+const MCQ_QUESTIONS = [
+  { q: "A senior engineer says 'this decision will be hard to change later — let's discuss it now.' This is a hallmark of which kind of decision?", options: ["A coding-style decision", "An architectural decision — high-level, made early, affects large parts of the system", "A unit-test decision", "A formatting decision"], correct: 1 },
+  { q: "Your team is decomposing a system into independent modules so each can evolve on its own. Which decomposition principle is this?", options: ["Modularity only", "Encapsulation — separation of concerns so unrelated parts can evolve separately", "Reuse without abstraction", "Deployment"], correct: 1 },
+  { q: "A stakeholder asks 'what runs on what hardware?' Which 4+1 view answers this best?", options: ["Logical view", "Process view", "Physical view — distribution and physical connections", "Scenario view"], correct: 2 },
+  { q: "You are documenting how three classes interact at runtime to fulfill a use case. Which UML diagram fits the Process view?", options: ["Class diagram", "Sequence diagram — shows interaction over time", "Component diagram", "Deployment diagram"], correct: 1 },
+  { q: "A programmer wants to know which modules they can develop independently. Which 4+1 view targets the programmer?", options: ["Development view — components/modules from the programmer's POV", "Logical view", "Physical view", "Scenario view"], correct: 0 },
+  { q: "On a UML component diagram you see a small ball symbol next to a component. What does it mean?", options: ["Required interface", "Provided interface — the component offers this service", "A port", "A subsystem"], correct: 1 },
+  { q: "On a state diagram, a transition is labelled <code>onClick [logged_in] / load_dashboard</code>. The bracketed part is the:", options: ["Trigger", "Effect", "Guard — a condition that must hold for the transition", "Final state"], correct: 2 },
+  { q: "Architecture and design overlap. Which statement best captures the difference?", options: ["Architecture handles UI; design handles backend", "Architecture focuses on non-functional requirements and decomposition; design focuses on implementing functional requirements", "They are identical", "Design happens before architecture"], correct: 1 },
+  { q: "Your team picks 'Microservices' for a project. This is best described as choosing an:", options: ["Algorithm", "Architectural style — a reusable solution to a common architectural problem", "Coding standard", "UML diagram"], correct: 1 },
+  { q: "You're sketching a deployment diagram and want to show a web browser running on a laptop. What two node types are these?", options: ["Both are device nodes", "Laptop = device node; browser = Execution Environment Node (software running on a device)", "Both are EENs", "Browser is a device, laptop is an artifact"], correct: 1 },
+  { q: "A use case diagram shows ovals connected to stick figures via lines. The stick figures represent:", options: ["Use cases", "System boundaries", "Actors — external roles interacting with the system", "Components"], correct: 2 },
+  { q: "Why would an architect deliberately restrict information shown in any single architectural view?", options: ["To save paper", "Because each view targets a stakeholder concern; extra information would clutter and obscure that concern", "To hide errors", "Because UML doesn't allow it"], correct: 1 },
+  { q: "Cross-cutting concerns in architecture refer to:", options: ["Bugs that span multiple files", "Broad-scoped, non-functional qualities (security, performance, reliability) that usually involve trade-offs", "Diagrams that cross page boundaries", "Concurrent threads"], correct: 1 },
+  { q: "A history state in a UML state diagram is used to:", options: ["Log every transition for debugging", "Remember the last state of a composite state so it can resume after interruption", "Mark the initial state", "End the state machine"], correct: 1 },
+  { q: "On a sequence diagram, a large box wraps several messages and has 'while x &gt; 0' in its top-left corner. This box is a:", options: ["Lifeline", "Loop fragment — repeats while the condition holds", "Activation bar", "Component"], correct: 1 },
+  { q: "Two architectural decisions conflict: stronger encryption hurts performance. The architect must:", options: ["Pick the latest tech", "Compromise — weigh business priorities, customers, security, scalability and reliability against each other", "Always pick performance", "Add more layers"], correct: 1 },
+  { q: "Which UML diagram is most appropriate to capture which classes a system contains and how they relate statically?", options: ["Activity diagram", "Class diagram (Logical view) — static structure of classes", "Sequence diagram", "Deployment diagram"], correct: 1 },
+];
+function shuffle(arr) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+let deck = []; let current = 0; let correctCount = 0; let currentOptions = []; let answered = false;
+function startQuiz() {
+  deck = shuffle(MCQ_QUESTIONS); current = 0; correctCount = 0;
+  document.getElementById('doneScreen').classList.remove('visible');
+  document.getElementById('quizArea').style.display = '';
+  document.getElementById('controls').style.display = '';
+  document.getElementById('nextBtn').classList.add('hidden');
+  renderQuestion(); updateProgress();
+}
+function tryAgain() { startQuiz(); }
+function renderQuestion() {
+  if (current >= deck.length) { showDone(); return; }
+  answered = false; const item = deck[current];
+  document.getElementById('questionText').innerHTML = item.q;
+  const letters = ['A', 'B', 'C', 'D']; const order = shuffle([0, 1, 2, 3]);
+  currentOptions = order.map(i => ({ text: item.options[i], correct: i === item.correct }));
+  const container = document.getElementById('optionsContainer'); container.innerHTML = '';
+  currentOptions.forEach((opt, i) => {
+    const div = document.createElement('button'); div.type = 'button'; div.className = 'mc-option'; div.dataset.index = i;
+    div.innerHTML = '<span class="opt-letter">' + letters[i] + '.</span><span class="opt-content">' + opt.text + '</span>';
+    div.addEventListener('click', () => pickOption(i)); container.appendChild(div);
+  });
+  document.getElementById('feedbackMsg').classList.remove('show', 'correct', 'incorrect');
+  updateProgress();
+}
+function pickOption(index) {
+  if (answered) return; answered = true; const opt = currentOptions[index];
+  if (opt.correct) correctCount++;
+  document.querySelectorAll('.mc-option').forEach((el, i) => {
+    el.classList.add('mc-locked');
+    if (currentOptions[i].correct) el.classList.add('mc-correct');
+    else if (i === index) el.classList.add('mc-wrong');
+  });
+  const msg = document.getElementById('feedbackMsg'); msg.classList.add('show');
+  if (opt.correct) { msg.classList.add('correct'); msg.textContent = 'Correct!'; }
+  else { msg.classList.add('incorrect'); msg.textContent = 'Incorrect.'; }
+  document.getElementById('correctCount').textContent = correctCount;
+  document.getElementById('nextBtn').classList.remove('hidden');
+}
+function nextQuestion() { current++; renderQuestion(); }
+function updateProgress() {
+  const total = deck.length; const pct = total > 0 ? Math.round((current / total) * 100) : 0;
+  document.getElementById('progressText').textContent = 'Question ' + (current + 1) + ' of ' + total;
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('correctCount').textContent = correctCount;
+}
+function showDone() {
+  document.getElementById('quizArea').style.display = 'none';
+  document.getElementById('controls').style.display = 'none';
+  const total = deck.length; const pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+  document.getElementById('doneScore').textContent = pct + '%';
+  document.getElementById('doneScore').style.color = pct >= 70 ? 'var(--green)' : pct >= 50 ? 'var(--orange)' : 'var(--red)';
+  document.getElementById('doneScreen').classList.add('visible');
+}
+startQuiz();
+document.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' && answered) nextQuestion(); });
+</script>
+</body>
+</html>

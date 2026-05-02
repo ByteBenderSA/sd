@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XXXXXXXXXX');</script>
+<title>COMS3009A · Lecture 8 · Design Patterns I Flashcards</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0f0f0f; --surface:#1a1a1a; --border:#2e2e2e; --orange:#f97316; --blue:#38bdf8; --green:#4ade80; --red:#f87171; --text:#f0f0f0; --muted:#666; --card-front:#1e1e1e; --card-back:#141e2e; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'IBM Plex Mono', monospace; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 32px 16px; overflow-x: hidden; }
+  body::before { content: ''; position: fixed; top: -40%; left: -20%; width: 60%; height: 60%; background: radial-gradient(ellipse, rgba(249,115,22,0.06) 0%, transparent 70%); pointer-events: none; z-index: 0; }
+  body::after { content: ''; position: fixed; bottom: -30%; right: -10%; width: 50%; height: 50%; background: radial-gradient(ellipse, rgba(56,189,248,0.05) 0%, transparent 70%); pointer-events: none; z-index: 0; }
+  .back-link { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; letter-spacing: 0.1em; color: var(--muted); text-decoration: none; margin-bottom: 24px; position: relative; z-index: 1; }
+  .back-link:hover { color: var(--orange); }
+  header { width: 100%; max-width: 720px; margin-bottom: 40px; position: relative; z-index: 1; }
+  .course-tag { font-size: 11px; letter-spacing: 0.2em; color: var(--orange); text-transform: uppercase; margin-bottom: 8px; }
+  h1 { font-family: 'Syne', sans-serif; font-size: clamp(28px, 5vw, 48px); font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; }
+  h1 span { color: var(--orange); }
+  .subtitle { color: var(--muted); font-size: 12px; margin-top: 8px; letter-spacing: 0.05em; }
+  .progress-wrap { width: 100%; max-width: 720px; margin-bottom: 24px; position: relative; z-index: 1; }
+  .progress-info { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 8px; letter-spacing: 0.05em; }
+  .progress-bar { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--orange), var(--blue)); border-radius: 2px; transition: width 0.4s ease; }
+  .score-row { display: flex; gap: 12px; margin-bottom: 24px; position: relative; z-index: 1; }
+  .chip { display: flex; align-items: center; gap: 6px; font-size: 11px; padding: 5px 12px; border-radius: 100px; border: 1px solid var(--border); background: var(--surface); letter-spacing: 0.05em; }
+  .chip .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .chip.correct .dot { background: var(--green); }
+  .chip.incorrect .dot { background: var(--red); }
+  .chip.remaining .dot { background: var(--muted); }
+  .card-area { width: 100%; max-width: 720px; position: relative; z-index: 1; margin-bottom: 32px; }
+  .card-scene { width: 100%; height: 380px; position: relative; cursor: pointer; }
+  .card-face { position: absolute; inset: 0; border-radius: 16px; border: 1px solid var(--border); padding: 40px; display: flex; flex-direction: column; justify-content: center; align-items: center; overflow-y: auto; transition: opacity 0.4s ease, visibility 0.4s ease, transform 0.4s ease; }
+  .card-front { background: var(--card-front); z-index: 2; opacity: 1; visibility: visible; transform: scale(1); }
+  .card-scene.flipped .card-front { opacity: 0; visibility: hidden; pointer-events: none; transform: scale(0.98); }
+  .card-back { background: var(--card-back); border-color: #1e3a5f; z-index: 1; opacity: 0; visibility: hidden; pointer-events: none; transform: scale(0.98); }
+  .card-scene.flipped .card-back { opacity: 1; visibility: visible; pointer-events: auto; transform: scale(1); }
+  .card-label { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+  .card-label::before { content: ''; display: block; width: 16px; height: 1px; background: var(--muted); }
+  .card-front .card-label { color: var(--orange); }
+  .card-front .card-label::before { background: var(--orange); }
+  .card-back .card-label { color: var(--blue); }
+  .card-back .card-label::before { background: var(--blue); }
+  .card-question { font-family: 'Syne', sans-serif; font-size: clamp(18px, 3vw, 26px); font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
+  .card-answer { font-size: 14px; line-height: 1.7; color: #c8d8e8; }
+  .card-answer strong { color: var(--blue); font-weight: 500; }
+  .card-answer em { color: var(--orange); font-style: italic; }
+  .card-answer code { font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; color: #b0c4e8; }
+  .card-answer ul { padding-left: 18px; margin-top: 8px; }
+  .card-answer li { margin-bottom: 6px; }
+  .flip-hint { margin-top: 24px; font-size: 10px; color: var(--muted); letter-spacing: 0.1em; display: flex; align-items: center; gap: 6px; }
+  .controls { width: 100%; max-width: 720px; display: flex; align-items: center; gap: 12px; position: relative; z-index: 1; flex-wrap: wrap; }
+  .btn { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.08em; padding: 10px 20px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; transition: all 0.2s; }
+  .btn:hover { border-color: var(--orange); color: var(--orange); }
+  .btn.primary { background: var(--orange); border-color: var(--orange); color: #000; font-weight: 500; }
+  .btn.primary:hover { background: #fb923c; border-color: #fb923c; color: #000; }
+  .btn.good { background: transparent; border-color: var(--green); color: var(--green); }
+  .btn.good:hover { background: rgba(74,222,128,0.1); }
+  .btn.bad { background: transparent; border-color: var(--red); color: var(--red); }
+  .btn.bad:hover { background: rgba(248,113,113,0.1); }
+  .spacer { flex: 1; }
+  .feedback-btns { display: flex; gap: 8px; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .filter-row { width: 100%; max-width: 720px; display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; position: relative; z-index: 1; }
+  .filter-btn { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; padding: 5px 12px; border-radius: 6px; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; transition: all 0.2s; }
+  .filter-btn.active { border-color: var(--orange); color: var(--orange); background: rgba(249,115,22,0.08); }
+  .done-screen { width: 100%; max-width: 720px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 48px 40px; text-align: center; position: relative; z-index: 1; display: none; }
+  .done-screen.visible { display: block; }
+  .done-score { font-family: 'Syne', sans-serif; font-size: 72px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; margin-bottom: 8px; }
+  .done-label { color: var(--muted); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 32px; }
+  .done-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .card-area.entering .card-scene { animation: slideIn 0.3s ease forwards; }
+  @keyframes slideIn { from { opacity: 0; } to { opacity: 1; } }
+</style>
+</head>
+<body>
+
+<div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;position:relative;z-index:1;flex-wrap:wrap;">
+  <a href="index.html" class="back-link" style="margin-bottom:0">← Back to lectures</a>
+  <a href="lecture8-mcquiz.html" class="back-link" style="margin-bottom:0;color:var(--orange)">📝 Take quiz</a>
+</div>
+<header>
+  <div class="course-tag">COMS 3009A · Lecture 8</div>
+  <h1>Design Patterns<br><span>Part 1</span></h1>
+  <div class="subtitle">// Intro · Anti-Patterns · SOLID · Creational Patterns</div>
+</header>
+
+<div class="filter-row" id="filterRow"></div>
+
+<div class="progress-wrap">
+  <div class="progress-info">
+    <span id="progressText">Card 1 of 38</span>
+    <span id="progressPct">0%</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+</div>
+
+<div class="score-row">
+  <div class="chip correct"><span class="dot"></span><span id="correctCount">0</span> got it</div>
+  <div class="chip incorrect"><span class="dot"></span><span id="incorrectCount">0</span> missed</div>
+  <div class="chip remaining"><span class="dot"></span><span id="remainingCount">38</span> left</div>
+</div>
+
+<div class="card-area" id="cardArea">
+  <div class="card-scene" id="cardScene">
+    <div class="card-face card-front">
+      <div class="card-label">Question</div>
+      <div class="card-question" id="cardQuestion">Loading...</div>
+      <div class="flip-hint">click to flip</div>
+    </div>
+    <div class="card-face card-back">
+      <div class="card-label">Answer</div>
+      <div class="card-answer" id="cardAnswer"></div>
+    </div>
+  </div>
+</div>
+
+<div class="controls" id="controls">
+  <button class="btn" id="prevBtn" onclick="prevCard()">← prev</button>
+  <button class="btn" id="shuffleBtn" onclick="shuffleDeck()">🔀 shuffle</button>
+  <div class="spacer"></div>
+  <div class="feedback-btns" id="feedbackBtns" style="display:none">
+    <button class="btn bad" onclick="markCard(false)">✗ missed</button>
+    <button class="btn good" onclick="markCard(true)">✓ got it</button>
+  </div>
+  <button class="btn primary" id="nextBtn" onclick="nextCard()">next →</button>
+</div>
+
+<div class="done-screen" id="doneScreen">
+  <div class="done-score" id="doneScore">—</div>
+  <div class="done-label">correct answers</div>
+  <div class="done-actions">
+    <button class="btn" onclick="restart()">↺ restart deck</button>
+    <a href="lecture8-mcquiz.html" class="btn primary">📝 Start quiz</a>
+  </div>
+</div>
+
+<script>
+const CATEGORY_LABELS = { intro: 'Intro', anti: 'Anti-Patterns', solid: 'SOLID', proto: 'Prototype', factory: 'Factory', abs: 'Abstract Factory', builder: 'Builder', singleton: 'Singleton' };
+
+const ALL_CARDS = [
+  // INTRO
+  { category: 'intro', q: 'What is a <strong>pattern</strong> (in the general sense)?', a: 'A <strong>recurring theme, design, or arrangement</strong> observed in various contexts — a regularity that can be identified within data, behavior, structures, or events.' },
+  { category: 'intro', q: 'What is a <strong>design pattern</strong>?', a: 'A <strong>general, reusable solution to a commonly occurring software design problem</strong>. <em>Not a ready-made code package</em> — it\'s a <strong>template</strong> developers modify and implement for their applications.' },
+  { category: 'intro', q: 'Design patterns <strong>are</strong> concerned with…?', a: '<ul><li>Application &amp; system design</li><li>Abstractions on top of code</li><li>Relationships between classes &amp; collaborators</li><li>Problems that have already been solved</li></ul>' },
+  { category: 'intro', q: 'Design patterns are <strong>NOT</strong> concerned with…?', a: '<ul><li>Algorithms</li><li>Specific implementations or classes</li></ul>' },
+  { category: 'intro', q: 'How are <strong>design patterns different from architectural styles</strong>?', a: '<strong>Architectural styles</strong> focus on <em>components and how they relate</em> (high-level diagrams).<br><strong>Design patterns</strong> focus on <em>low-level code, objects, classes</em> (code, class diagrams). <em>The line is blurry.</em>' },
+  { category: 'intro', q: 'Why use design patterns? Give 3 reasons.', a: '<ul><li>Anticipate <strong>change</strong> — keep up with reality without unrelated reasons to change a class</li><li>Target <strong>complex conditional logic</strong></li><li>Provide a <strong>common language</strong> for developers to communicate solutions</li></ul>' },
+  { category: 'intro', q: 'Who is the <strong>"Gang of Four" (GoF)</strong>?', a: '<strong>Erich Gamma, Richard Helm, Ralph Johnson, John Vlissides</strong> — authors of <em>Design Patterns: Elements of Reusable Object-Oriented Software</em> (1994). A very influential text in software design.' },
+
+  // ANTI
+  { category: 'anti', q: 'What is an <strong>anti-pattern</strong>?', a: 'A design pattern that is <strong>ineffective and counterproductive</strong> — represents a common pitfall in software design.' },
+  { category: 'anti', q: 'What is the <strong>Spaghetti Code</strong> anti-pattern?', a: '<strong>Ad-hoc software structure</strong> that makes it difficult to extend and optimise code. Also known as <em>"Big Ball of Mud"</em>.' },
+  { category: 'anti', q: 'What is the <strong>Lava Flow</strong> anti-pattern?', a: '<strong>Unready code is put into production</strong> and added to while still in an unfinished state — the half-baked code "freezes" in place and accumulates around it.' },
+  { category: 'anti', q: 'What is the <strong>Golden Hammer</strong> anti-pattern?', a: '<strong>Obsessively applying a familiar tool</strong> to every software problem. <em>"If all you have is a hammer, everything looks like a nail."</em>' },
+  { category: 'anti', q: 'What is the <strong>Boat Anchor</strong> anti-pattern?', a: 'Code that <strong>doesn\'t do anything is left in the codebase "just in case"</strong> — adds weight and noise without value.' },
+  { category: 'anti', q: 'What is the <strong>God Class</strong> anti-pattern?', a: '<strong>One class taking on too many responsibilities</strong> — directly violates the Single Responsibility Principle.' },
+  { category: 'anti', q: 'What is the <strong>Poltergeist Class</strong> anti-pattern?', a: '<strong>Useless classes with no real responsibility of their own</strong> — often used just to invoke methods in another class or to add an unneeded layer of abstraction.' },
+
+  // SOLID
+  { category: 'solid', q: 'Who introduced <strong>SOLID</strong>, and what is it?', a: 'Introduced by <strong>Robert C. Martin</strong> in his 2000 paper <em>"Design Principles and Design Patterns"</em>. SOLID is a set of guidelines for writing high-quality, maintainable, scalable software.' },
+  { category: 'solid', q: 'Spell out the <strong>SOLID</strong> acronym.', a: '<strong>S</strong> — Single Responsibility Principle (SRP)<br><strong>O</strong> — Open-Closed Principle (OCP)<br><strong>L</strong> — Liskov Substitution Principle (LSP)<br><strong>I</strong> — Interface Segregation Principle (ISP)<br><strong>D</strong> — Dependency Inversion Principle (DIP)' },
+  { category: 'solid', q: 'What is the <strong>Single Responsibility Principle (SRP)</strong>?', a: 'A class should have <strong>only one reason to change</strong> — i.e. only one responsibility, and it should do it well. Too many responsibilities → code that is hard to understand, maintain, and modify.' },
+  { category: 'solid', q: 'What is the <strong>Open-Closed Principle (OCP)</strong>?', a: 'Software entities should be <strong>open for extension but closed for modification</strong>. Behaviour can be extended <em>without modifying source code</em> — promotes extensibility, lets developers add functionality without breaking existing code.' },
+  { category: 'solid', q: 'What is the <strong>Liskov Substitution Principle (LSP)</strong>?', a: 'Any instance of a derived class should be <strong>substitutable for its base class without affecting the program\'s correctness</strong>. If A is a subtype of B, you can replace B with A without breaking behaviour.' },
+  { category: 'solid', q: 'What is the <strong>Interface Segregation Principle (ISP)</strong>?', a: 'Interfaces should be <strong>specific to their client\'s needs</strong> — no client should be forced to depend on methods it does not use. Prefer <em>many small focused interfaces</em> over one large interface.' },
+  { category: 'solid', q: 'What is the <strong>Dependency Inversion Principle (DIP)</strong>?', a: 'High-level modules should not depend on low-level modules — both should <strong>depend on abstractions</strong>. Abstractions should not depend on details; <em>details should depend on abstractions</em>.' },
+
+  // CREATIONAL
+  { category: 'intro', q: 'What are <strong>Creational design patterns</strong>?', a: 'Patterns that <strong>deal with object creation mechanisms</strong>. They abstract object creation: client may not need to know which class to create or how to create it.' },
+  { category: 'intro', q: 'Why use creational patterns instead of <code>new Object()</code>?', a: 'Plain <code>new</code> means the client must know the class (no polymorphism) and controls creation completely (tight coupling). Creational patterns: <ul><li>Abstract creation</li><li>Allow polymorphism</li><li>Single responsibility</li><li>Open-closed (add new classes without changing client)</li><li>Favour composition/interfaces over inheritance (DIP)</li></ul>' },
+  { category: 'intro', q: 'Name the <strong>4 types of design patterns</strong>.', a: '<strong>1.</strong> Creational — object creation<br><strong>2.</strong> Structural — organising objects into larger structures<br><strong>3.</strong> Behavioural — common communication patterns between objects<br><strong>4.</strong> Concurrency — multi-threaded programs' },
+
+  // PROTOTYPE
+  { category: 'proto', q: 'What is the <strong>Prototype</strong> pattern?', a: 'Creates instances of an object by <strong>cloning a prototypical instance</strong>. Cloning is often <em>computationally cheaper</em> than creating new ones; cloning copies encapsulated attributes the client may not know about.' },
+  { category: 'proto', q: 'What are the roles in the Prototype pattern?', a: '<strong>Prototype</strong> — defines the interface of cloned objects.<br><strong>ConcretePrototype</strong> — implements the Prototype.<br><strong>Client</strong> — creates one instance of ConcretePrototype, then clones it for any more.' },
+  { category: 'proto', q: 'When should you use Prototype?', a: '<ul><li>System should be <strong>independent of how products are created</strong>, composed, represented</li><li>Class to instantiate is <strong>selected at runtime</strong> (e.g. dynamic loading)</li><li>Instances of a class can have only a few different combinations of state — <em>install prototypes and clone</em> rather than configuring each time</li></ul>' },
+  { category: 'proto', q: 'Pros and cons of Prototype?', a: '<strong>Pros:</strong> clone without coupling to concrete classes; remove repeated init code; produce complex objects conveniently; alternative to inheritance for configuration presets.<br><strong>Cons:</strong> cloning complex objects with <em>circular references</em> can be tricky.' },
+
+  // FACTORY
+  { category: 'factory', q: 'What is the <strong>Factory Method</strong> pattern (a.k.a. virtual constructor)?', a: 'Replace direct object construction calls (using <code>new</code>) with calls to a <strong>special factory method</strong>. Objects are still created via <code>new</code>, but it\'s called from inside the factory method. The returned objects are called <em>products</em>.' },
+  { category: 'factory', q: 'What are the roles in the Factory pattern?', a: '<strong>Product</strong> — interface of objects created by the factory.<br><strong>ConcreteProduct</strong> — implements Product.<br><strong>Factory</strong> — declares the factory method that returns a Product (may have other methods that use it).<br><strong>ConcreteFactory</strong> — overrides the factory method to return a ConcreteProduct.' },
+  { category: 'factory', q: 'When should you use Factory?', a: '<ul><li>A class <strong>can\'t anticipate the class of objects</strong> it must create</li><li>A class wants its <strong>subclasses to specify</strong> the objects it creates</li><li>You want to <strong>localise knowledge</strong> about object creation</li></ul>' },
+  { category: 'factory', q: 'Pros and cons of Factory?', a: '<strong>Pros:</strong> modular expandability — add new concrete factories/products without breaking client (OCP); delegates creation to a separate class (SRP); straightforward to test.<br><strong>Cons:</strong> requires more classes than a straightforward constructor call.' },
+
+  // ABSTRACT FACTORY
+  { category: 'abs', q: 'What is the <strong>Abstract Factory</strong> pattern (a.k.a. <em>kit</em>)?', a: 'Provides an <strong>interface for creating families of related or dependent objects</strong> without specifying their concrete classes. (Factories themselves can be implemented using factory methods or prototypes.)' },
+  { category: 'abs', q: 'What are the roles in Abstract Factory?', a: '<strong>AbstractProduct</strong> — interface for products.<br><strong>ConcreteProduct</strong> — implements AbstractProduct.<br><strong>AbstractFactory</strong> — declares an interface for factories that create AbstractProducts.<br><strong>ConcreteFactory</strong> — implements AbstractFactory; creates ConcreteProducts.<br><strong>Client</strong> — uses interfaces from AbstractFactory and AbstractProduct.' },
+  { category: 'abs', q: 'Give an Abstract Factory example.', a: 'A <strong>UI toolkit for different operating systems</strong> — e.g. WindowsFactory creates WindowsButton/WindowsCheckbox; MacFactory creates MacButton/MacCheckbox. Client uses AbstractFactory and gets a coherent family of widgets.' },
+  { category: 'abs', q: 'When to use Abstract Factory?', a: '<ul><li>System should be <strong>independent of how products are created</strong></li><li>System configured with one of <strong>multiple families</strong> of products</li><li>A family of products is designed to be <strong>used together</strong> — enforce this constraint</li><li>Provide a class library of products, revealing only their interfaces</li></ul>' },
+  { category: 'abs', q: 'Pros and cons of Abstract Factory?', a: '<strong>Pros:</strong> products from a factory are guaranteed compatible; avoid tight coupling; one place for product creation (SRP); add new variants without breaking clients (OCP).<br><strong>Cons:</strong> code may become more complicated due to many new interfaces and classes.' },
+
+  // BUILDER
+  { category: 'builder', q: 'What is the <strong>Builder</strong> pattern?', a: 'Separates the <strong>construction of a complex object from its representation</strong>. Object construction is broken into steps and delegated to a builder class.' },
+  { category: 'builder', q: 'Why not just use subclasses or a giant constructor for complex objects?', a: '<strong>Subclasses</strong> for every config combo → number of subclasses spirals out of control.<br><strong>Constructor with many params</strong> → object creation becomes very messy.<br><strong>Builder</strong> breaks construction into steps assigned to a builder class.' },
+  { category: 'builder', q: 'What are the roles in Builder?', a: '<strong>Product</strong> — the complex object to be built.<br><strong>Builder</strong> — interface for building Products.<br><strong>ConcreteBuilder</strong> — implements Builder, constructs parts of Product.<br><strong>Director</strong> — <em>optional</em> class that coordinates the Builder.' },
+  { category: 'builder', q: 'When to use Builder?', a: '<ul><li>The algorithm for creating a complex object should be <strong>independent of the parts</strong> and how they\'re assembled</li><li>The construction process must allow <strong>different representations</strong> of the object (e.g. stone house vs wooden house)</li></ul>' },
+  { category: 'builder', q: 'Pros and cons of Builder?', a: '<strong>Pros:</strong> construct step-by-step; defer/recursive steps; reuse construction code for various representations; isolate complex construction from business logic; SRP.<br><strong>Cons:</strong> overall complexity increases — requires creating multiple new classes.' },
+
+  // SINGLETON
+  { category: 'singleton', q: 'What is the <strong>Singleton</strong> pattern?', a: 'Restricts the instantiation of a class to a <strong>single instance</strong>. Ensures the class isn\'t needlessly instantiated more than once. <em>Often considered an anti-pattern.</em>' },
+  { category: 'singleton', q: 'How is Singleton typically implemented?', a: 'Default <strong>constructor is made private</strong>. A <strong>static creation method</strong> calls the default constructor the first time and <strong>returns the same instance on every subsequent call</strong>.' },
+  { category: 'singleton', q: 'Singletons vs Global Variables?', a: '<ul><li>Both are globally accessible</li><li>Singletons can <strong>encapsulate &amp; hide info</strong> globals can\'t</li><li>Globals clutter the namespace</li><li>Singletons allow <strong>lazy allocation</strong> (memory only when needed); globals always consume resources</li><li>Singletons can be <strong>subclassed</strong></li></ul>' },
+  { category: 'singleton', q: 'When to use Singleton?', a: 'When there <strong>must be exactly one instance of a class</strong>, and it must be accessible to clients from a <strong>well-known access point</strong>.' },
+  { category: 'singleton', q: 'Pros and cons of Singleton?', a: '<strong>Pros:</strong> guaranteed single instance; global access point; lazily initialised on first request.<br><strong>Cons:</strong> can mask bad design; tighter coupling; hard in multi-threaded environments; hard to mock for testing; not future proof; <em>violates SRP</em> (does its job + ensures only one of itself exists).' },
+  { category: 'intro', q: 'Other creational patterns (not in original GoF list)?', a: '<ul><li><strong>Dependency Injection</strong> — object receives the objects it depends on</li><li><strong>Lazy Initialisation</strong> — delay creation until needed</li><li><strong>Multition</strong> — generalises singleton to multiple instances</li><li><strong>Object Pool</strong> — recycle objects from a pool instead of create/destroy</li></ul>' },
+  { category: 'intro', q: 'What are <strong>Design Pattern Pitfalls</strong>?', a: '<ul><li><strong>Don\'t design for patterns!</strong> Optimisation is secondary; refactor toward patterns later</li><li>Uncritical use of patterns can turn them into <strong>anti-patterns</strong></li><li>Some patterns can be <strong>eliminated by language features</strong> — different languages/paradigms change your pattern approach</li></ul>' },
+];
+
+let deck = []; let current = 0; let flipped = false; let correct = 0; let incorrect = 0; let answered = new Set(); let activeCategory = 'All';
+const categoryKeys = ['All', ...new Set(ALL_CARDS.map(c => c.category))];
+const categories = categoryKeys.map(k => k === 'All' ? 'All' : (CATEGORY_LABELS[k] || k));
+
+function buildFilters() { const row = document.getElementById('filterRow'); row.innerHTML = ''; categoryKeys.forEach((key, i) => { const btn = document.createElement('button'); btn.className = 'filter-btn' + (key === 'All' ? ' active' : ''); btn.textContent = categories[i]; btn.onclick = () => { activeCategory = key; document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); resetDeck(); }; row.appendChild(btn); }); }
+function resetDeck() { deck = activeCategory === 'All' ? [...ALL_CARDS] : ALL_CARDS.filter(c => c.category === activeCategory); current = 0; flipped = false; correct = 0; incorrect = 0; answered.clear(); document.getElementById('doneScreen').classList.remove('visible'); document.getElementById('cardArea').style.display = ''; document.getElementById('controls').style.display = ''; renderCard(); updateScores(); }
+function renderCard() { if (current >= deck.length) { showDone(); return; } const card = deck[current]; document.getElementById('cardQuestion').innerHTML = card.q; document.getElementById('cardAnswer').innerHTML = card.a; const scene = document.getElementById('cardScene'); scene.classList.remove('flipped'); flipped = false; document.getElementById('feedbackBtns').style.display = 'none'; const area = document.getElementById('cardArea'); area.classList.remove('entering'); void area.offsetWidth; area.classList.add('entering'); updateProgress(); }
+function updateProgress() { const total = deck.length; const done = answered.size; const pct = total > 0 ? Math.round((done / total) * 100) : 0; document.getElementById('progressText').textContent = `Card ${current + 1} of ${total}`; document.getElementById('progressPct').textContent = pct + '%'; document.getElementById('progressFill').style.width = pct + '%'; }
+function updateScores() { document.getElementById('correctCount').textContent = correct; document.getElementById('incorrectCount').textContent = incorrect; document.getElementById('remainingCount').textContent = deck.length - answered.size; }
+function flipCard() { const scene = document.getElementById('cardScene'); scene.classList.toggle('flipped'); flipped = scene.classList.contains('flipped'); if (flipped && !answered.has(current)) document.getElementById('feedbackBtns').style.display = 'flex'; }
+function markCard(wasCorrect) { if (answered.has(current)) return; answered.add(current); if (wasCorrect) correct++; else incorrect++; document.getElementById('feedbackBtns').style.display = 'none'; updateScores(); updateProgress(); setTimeout(() => nextCard(), 300); }
+function nextCard() { if (current < deck.length - 1) { current++; renderCard(); } else if (answered.size === deck.length) { showDone(); } }
+function prevCard() { if (current > 0) { current--; renderCard(); } }
+function showDone() { document.getElementById('cardArea').style.display = 'none'; document.getElementById('controls').style.display = 'none'; const total = deck.length; const pct = total > 0 ? Math.round((correct / total) * 100) : 0; document.getElementById('doneScore').textContent = pct + '%'; document.getElementById('doneScore').style.color = pct >= 70 ? 'var(--green)' : pct >= 50 ? 'var(--orange)' : 'var(--red)'; document.getElementById('doneScreen').classList.add('visible'); }
+function shuffleDeck() { for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; } current = 0; renderCard(); updateProgress(); }
+function restart() { resetDeck(); }
+
+buildFilters(); resetDeck();
+document.getElementById('cardScene').addEventListener('click', flipCard);
+document.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') prevCard(); else if (e.key === 'ArrowRight') nextCard(); else if (e.key === ' ') { e.preventDefault(); flipCard(); } });
+</script>
+</body>
+</html>

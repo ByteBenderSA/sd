@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XXXXXXXXXX');</script>
+<title>COMS3009A · Lecture 6 · Architecture Styles I Flashcards</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0f0f0f; --surface:#1a1a1a; --border:#2e2e2e; --orange:#f97316; --blue:#38bdf8; --green:#4ade80; --red:#f87171; --text:#f0f0f0; --muted:#666; --card-front:#1e1e1e; --card-back:#141e2e; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'IBM Plex Mono', monospace; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 32px 16px; overflow-x: hidden; }
+  body::before { content: ''; position: fixed; top: -40%; left: -20%; width: 60%; height: 60%; background: radial-gradient(ellipse, rgba(249,115,22,0.06) 0%, transparent 70%); pointer-events: none; z-index: 0; }
+  body::after { content: ''; position: fixed; bottom: -30%; right: -10%; width: 50%; height: 50%; background: radial-gradient(ellipse, rgba(56,189,248,0.05) 0%, transparent 70%); pointer-events: none; z-index: 0; }
+  .back-link { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; letter-spacing: 0.1em; color: var(--muted); text-decoration: none; margin-bottom: 24px; position: relative; z-index: 1; }
+  .back-link:hover { color: var(--orange); }
+  header { width: 100%; max-width: 720px; margin-bottom: 40px; position: relative; z-index: 1; }
+  .course-tag { font-size: 11px; letter-spacing: 0.2em; color: var(--orange); text-transform: uppercase; margin-bottom: 8px; }
+  h1 { font-family: 'Syne', sans-serif; font-size: clamp(28px, 5vw, 48px); font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; }
+  h1 span { color: var(--orange); }
+  .subtitle { color: var(--muted); font-size: 12px; margin-top: 8px; letter-spacing: 0.05em; }
+  .progress-wrap { width: 100%; max-width: 720px; margin-bottom: 24px; position: relative; z-index: 1; }
+  .progress-info { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 8px; letter-spacing: 0.05em; }
+  .progress-bar { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--orange), var(--blue)); border-radius: 2px; transition: width 0.4s ease; }
+  .score-row { display: flex; gap: 12px; margin-bottom: 24px; position: relative; z-index: 1; }
+  .chip { display: flex; align-items: center; gap: 6px; font-size: 11px; padding: 5px 12px; border-radius: 100px; border: 1px solid var(--border); background: var(--surface); letter-spacing: 0.05em; }
+  .chip .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .chip.correct .dot { background: var(--green); }
+  .chip.incorrect .dot { background: var(--red); }
+  .chip.remaining .dot { background: var(--muted); }
+  .card-area { width: 100%; max-width: 720px; position: relative; z-index: 1; margin-bottom: 32px; }
+  .card-scene { width: 100%; height: 360px; position: relative; cursor: pointer; }
+  .card-face { position: absolute; inset: 0; border-radius: 16px; border: 1px solid var(--border); padding: 40px; display: flex; flex-direction: column; justify-content: center; align-items: center; overflow-y: auto; transition: opacity 0.4s ease, visibility 0.4s ease, transform 0.4s ease; }
+  .card-front { background: var(--card-front); z-index: 2; opacity: 1; visibility: visible; transform: scale(1); }
+  .card-scene.flipped .card-front { opacity: 0; visibility: hidden; pointer-events: none; transform: scale(0.98); }
+  .card-back { background: var(--card-back); border-color: #1e3a5f; z-index: 1; opacity: 0; visibility: hidden; pointer-events: none; transform: scale(0.98); }
+  .card-scene.flipped .card-back { opacity: 1; visibility: visible; pointer-events: auto; transform: scale(1); }
+  .card-label { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+  .card-label::before { content: ''; display: block; width: 16px; height: 1px; background: var(--muted); }
+  .card-front .card-label { color: var(--orange); }
+  .card-front .card-label::before { background: var(--orange); }
+  .card-back .card-label { color: var(--blue); }
+  .card-back .card-label::before { background: var(--blue); }
+  .card-question { font-family: 'Syne', sans-serif; font-size: clamp(18px, 3vw, 26px); font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
+  .card-answer { font-size: 14px; line-height: 1.7; color: #c8d8e8; }
+  .card-answer strong { color: var(--blue); font-weight: 500; }
+  .card-answer em { color: var(--orange); font-style: italic; }
+  .card-answer code { font-family: 'IBM Plex Mono', monospace; font-size: 12px; background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; color: #b0c4e8; }
+  .card-answer ul { padding-left: 18px; margin-top: 8px; }
+  .card-answer li { margin-bottom: 6px; }
+  .flip-hint { margin-top: 24px; font-size: 10px; color: var(--muted); letter-spacing: 0.1em; display: flex; align-items: center; gap: 6px; }
+  .controls { width: 100%; max-width: 720px; display: flex; align-items: center; gap: 12px; position: relative; z-index: 1; flex-wrap: wrap; }
+  .btn { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.08em; padding: 10px 20px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; transition: all 0.2s; }
+  .btn:hover { border-color: var(--orange); color: var(--orange); }
+  .btn.primary { background: var(--orange); border-color: var(--orange); color: #000; font-weight: 500; }
+  .btn.primary:hover { background: #fb923c; border-color: #fb923c; color: #000; }
+  .btn.good { background: transparent; border-color: var(--green); color: var(--green); }
+  .btn.good:hover { background: rgba(74,222,128,0.1); }
+  .btn.bad { background: transparent; border-color: var(--red); color: var(--red); }
+  .btn.bad:hover { background: rgba(248,113,113,0.1); }
+  .spacer { flex: 1; }
+  .feedback-btns { display: flex; gap: 8px; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .filter-row { width: 100%; max-width: 720px; display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; position: relative; z-index: 1; }
+  .filter-btn { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; padding: 5px 12px; border-radius: 6px; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; transition: all 0.2s; }
+  .filter-btn.active { border-color: var(--orange); color: var(--orange); background: rgba(249,115,22,0.08); }
+  .done-screen { width: 100%; max-width: 720px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 48px 40px; text-align: center; position: relative; z-index: 1; display: none; }
+  .done-screen.visible { display: block; }
+  .done-score { font-family: 'Syne', sans-serif; font-size: 72px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; margin-bottom: 8px; }
+  .done-label { color: var(--muted); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 32px; }
+  .done-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .card-area.entering .card-scene { animation: slideIn 0.3s ease forwards; }
+  @keyframes slideIn { from { opacity: 0; } to { opacity: 1; } }
+</style>
+</head>
+<body>
+
+<div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;position:relative;z-index:1;flex-wrap:wrap;">
+  <a href="index.html" class="back-link" style="margin-bottom:0">← Back to lectures</a>
+  <a href="lecture6-mcquiz.html" class="back-link" style="margin-bottom:0;color:var(--orange)">📝 Take quiz</a>
+</div>
+<header>
+  <div class="course-tag">COMS 3009A · Lecture 6</div>
+  <h1>Architecture Styles<br><span>Part 1</span></h1>
+  <div class="subtitle">// Monolithic · Client-Server · Multi-Tier · REST · P2P</div>
+</header>
+
+<div class="filter-row" id="filterRow"></div>
+
+<div class="progress-wrap">
+  <div class="progress-info">
+    <span id="progressText">Card 1 of 30</span>
+    <span id="progressPct">0%</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+</div>
+
+<div class="score-row">
+  <div class="chip correct"><span class="dot"></span><span id="correctCount">0</span> got it</div>
+  <div class="chip incorrect"><span class="dot"></span><span id="incorrectCount">0</span> missed</div>
+  <div class="chip remaining"><span class="dot"></span><span id="remainingCount">30</span> left</div>
+</div>
+
+<div class="card-area" id="cardArea">
+  <div class="card-scene" id="cardScene">
+    <div class="card-face card-front">
+      <div class="card-label">Question</div>
+      <div class="card-question" id="cardQuestion">Loading...</div>
+      <div class="flip-hint">click to flip</div>
+    </div>
+    <div class="card-face card-back">
+      <div class="card-label">Answer</div>
+      <div class="card-answer" id="cardAnswer"></div>
+    </div>
+  </div>
+</div>
+
+<div class="controls" id="controls">
+  <button class="btn" id="prevBtn" onclick="prevCard()">← prev</button>
+  <button class="btn" id="shuffleBtn" onclick="shuffleDeck()">🔀 shuffle</button>
+  <div class="spacer"></div>
+  <div class="feedback-btns" id="feedbackBtns" style="display:none">
+    <button class="btn bad" onclick="markCard(false)">✗ missed</button>
+    <button class="btn good" onclick="markCard(true)">✓ got it</button>
+  </div>
+  <button class="btn primary" id="nextBtn" onclick="nextCard()">next →</button>
+</div>
+
+<div class="done-screen" id="doneScreen">
+  <div class="done-score" id="doneScore">—</div>
+  <div class="done-label">correct answers</div>
+  <div class="done-actions">
+    <button class="btn" onclick="restart()">↺ restart deck</button>
+    <a href="lecture6-mcquiz.html" class="btn primary">📝 Start quiz</a>
+  </div>
+</div>
+
+<script>
+const CATEGORY_LABELS = { intro: 'Key Questions', mono: 'Monolithic', cs: 'Client-Server', tier: 'Multi-Tier', rest: 'REST', p2p: 'Peer-to-Peer' };
+
+const ALL_CARDS = [
+  // INTRO
+  { category: 'intro', q: 'What <strong>key questions</strong> guide our analysis of an architectural style?', a: '<ul><li>How do we <strong>decompose</strong> the system into components?</li><li>How are components <strong>classified</strong>?</li><li>Is there a <strong>logical flow</strong>?</li><li>How is it <strong>deployed</strong>?</li><li>How does it respond to <strong>change</strong>?</li><li>How <strong>extensible</strong> is it?</li><li>How <strong>maintainable</strong>?</li></ul>' },
+  { category: 'intro', q: 'Do real systems use only one architectural style?', a: '<strong>Rarely.</strong> Real systems — especially large ones — usually take a <strong>hybrid approach</strong>, combining several styles. <em>e.g. Skype combines Client-Server with Peer-to-Peer.</em>' },
+
+  // MONOLITHIC
+  { category: 'mono', q: 'What is <strong>Monolithic architecture</strong>?', a: 'A <strong>single-tiered</strong> software system that <strong>combines all the software\'s requirements into a single platform</strong>. UI, business rules, and data access are all combined into one self-contained application.' },
+  { category: 'mono', q: 'Can a monolithic application be split into multiple files/parts?', a: '<strong>Yes</strong> — internally it can be decomposed, <strong>but everything is still rolled into a single application</strong>. There\'s <em>no conceptual decomposition into multiple independent components</em>.' },
+  { category: 'mono', q: 'Give two examples of monolithic applications.', a: '<strong>Microsoft Word</strong> (UI, business rules, data access all in one app, deployed to one device).<br>Other examples: <em>old financial systems</em>, many simple <em>video games</em>.' },
+  { category: 'mono', q: 'Pros and cons of <strong>Monolithic</strong>?', a: '<strong>Pros:</strong> easy to develop, easy to deploy.<br><strong>Cons:</strong> codebase becomes hard to understand over time; large size hurts performance; difficult to maintain, change, or scale (only <em>scales 1-dimensionally</em> by running multiple copies); locks you into early technology choices.' },
+
+  // CLIENT-SERVER
+  { category: 'cs', q: 'What is <strong>Client-Server architecture</strong>?', a: 'Divides a system into two conceptual parts: a <strong>server</strong> that provides resources/services and listens for requests, and a <strong>client</strong> that requests them. Separation introduces a <strong>layer of abstraction</strong> — the client treats the server as a black box.' },
+  { category: 'cs', q: 'What is an <strong>API</strong> in client-server context?', a: 'An <strong>Application Programming Interface</strong> — defined by the server to <strong>restrict the format of messages</strong> passed between client and server.' },
+  { category: 'cs', q: 'In a simple website, who is the client and who is the server?', a: 'The user\'s <strong>web browser</strong> is the client; the <strong>web server hosting the site</strong> is the server. Requests/responses use <strong>HTTP/HTTPS</strong>.' },
+  { category: 'cs', q: 'Pros and cons of <strong>Client-Server</strong>?', a: '<strong>Pros:</strong> separation of concerns; scalability (add clients/servers, upgrade servers); centralised control = tighter security &amp; easier dev; can be deployed anywhere.<br><strong>Cons:</strong> traffic management can be hard; <em>server failure can take down the whole system</em>; servers cost money to maintain.' },
+
+  // MULTI-TIER
+  { category: 'tier', q: 'What is the <strong>2-tier (prototypical) client-server model</strong>?', a: '<strong>Client</strong> handles presentation; <strong>server</strong> handles logic and data.' },
+  { category: 'tier', q: 'What are the <strong>3 tiers</strong> in a 3-tier model?', a: '<strong>1. Presentation tier</strong> — user interface.<br><strong>2. Application tier</strong> — system logic.<br><strong>3. Data tier</strong> — storage and retrieval of data.' },
+  { category: 'tier', q: 'Map the 3 tiers to a typical web application.', a: '<strong>Presentation</strong> = HTML rendered by the client\'s browser.<br><strong>Application</strong> = middle-layer software processing requests.<br><strong>Data</strong> = back-end database + DBMS.' },
+  { category: 'tier', q: 'Name typical layers in an <strong>n-tier</strong> system.', a: '<strong>Presentation</strong> (UI), <strong>Business</strong> (rules), <strong>Application/Services</strong>, <strong>Persistence</strong> (data access, logging), <strong>Database</strong> (data).' },
+  { category: 'tier', q: 'State the <strong>3 principles</strong> of multi-tier architecture.', a: '<strong>1. Layers are isolated</strong> — changes in one layer don\'t affect others.<br><strong>2. Separation of concerns</strong> — components handle only their layer\'s logic.<br><strong>3. Layers are closed</strong> — a layer can only interact with the layer above or below it.' },
+  { category: 'tier', q: 'What is an <strong>open layer</strong> in multi-tier?', a: 'A <strong>variant</strong> where communication is allowed to <strong>skip a layer</strong> instead of strictly going through it.' },
+  { category: 'tier', q: 'What is the <strong>"architecture sinkhole"</strong>?', a: 'An anti-pattern in multi-tier systems where <strong>requests flow through multiple layers with little or no processing happening in between</strong>. A sign of too many layers.' },
+  { category: 'tier', q: 'Pros and cons of <strong>Multi-Tier</strong>?', a: '<strong>Pros:</strong> greater scalability; data tier separation improves security &amp; integrity; easier to maintain/upgrade; easy to test (dummy layers possible).<br><strong>Cons:</strong> hard to design layer divisions; too many layers = complexity (sinkhole risk); without care can drift back into a monolith.' },
+
+  // REST
+  { category: 'rest', q: 'What does <strong>REST</strong> stand for, and what does it do?', a: '<strong>Representational State Transfer</strong> — an architectural style that <strong>standardises web systems</strong>. Web services that conform to REST are called <strong>RESTful</strong>. REST builds on Client-Server.' },
+  { category: 'rest', q: 'Name the <strong>6 constraints</strong> of REST.', a: '<strong>1.</strong> Client-Server  <strong>2.</strong> Statelessness  <strong>3.</strong> Cacheability  <strong>4.</strong> Layered system  <strong>5.</strong> Code on demand (<em>optional</em>)  <strong>6.</strong> Uniform interface.' },
+  { category: 'rest', q: 'What does the <strong>Statelessness</strong> constraint require?', a: '<strong>Session information is not retained by the server.</strong> Every request can be understood in isolation.' },
+  { category: 'rest', q: 'What does the <strong>Layered system</strong> constraint mean?', a: 'Clients <strong>cannot tell whether they are connected to the end server or to an intermediary</strong> (proxy server, load balancer, etc.).' },
+  { category: 'rest', q: 'What is the <strong>Code on demand</strong> constraint?', a: 'Servers can <strong>extend the functionality of clients by transferring executable code</strong> (e.g. JavaScript). This is the <em>only optional</em> REST constraint.' },
+  { category: 'rest', q: 'What are the <strong>4 requirements</strong> of REST\'s Uniform Interface?', a: '<strong>1.</strong> Resource identification in requests (e.g. URIs).<br><strong>2.</strong> Resource manipulation through representations.<br><strong>3.</strong> Self-descriptive messages.<br><strong>4.</strong> Hypermedia as the engine of application state (HATEOAS).' },
+  { category: 'rest', q: 'Define the HTTP verbs used in REST: <code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>DELETE</code>.', a: '<strong>GET</strong> — fetch a representation.<br><strong>POST</strong> — attach a representation the resource can process.<br><strong>PUT</strong> — replace the target resource with the attached representation.<br><strong>DELETE</strong> — delete the target resource.' },
+  { category: 'rest', q: 'What does <strong>safe</strong>, <strong>idempotent</strong>, and <strong>cacheable</strong> mean for HTTP methods?', a: '<strong>Safe</strong> — does not change server state.<br><strong>Idempotent</strong> — calling N times has the same effect as calling once.<br><strong>Cacheable</strong> — responses can be cached for reuse.<br><em>GET = all three. PUT/DELETE = idempotent. POST = none by default.</em>' },
+
+  // P2P
+  { category: 'p2p', q: 'What is <strong>Peer-to-Peer (P2P)</strong> architecture?', a: 'Tasks are distributed between <strong>equal participants (peers)</strong>. Peers make resources available <em>without central coordination</em> — every peer is both a <strong>supplier and consumer</strong>.' },
+  { category: 'p2p', q: 'What is <strong>Pure (Unstructured) P2P</strong>?', a: 'No structure imposed on the network — peers <strong>randomly form connections</strong>. To find a resource a peer <strong>contacts all available peers</strong>, who pass on requests they cannot fulfill. <em>Example: Gnutella.</em>' },
+  { category: 'p2p', q: 'Pros and cons of <strong>Pure P2P</strong>?', a: '<strong>Pros:</strong> easy/cheap to set up; no central point of failure; performance scales with users.<br><strong>Cons:</strong> <em>flooding</em> increases traffic and load; security harder to manage; content availability + backups harder; harder to control (e.g. illegal content).' },
+  { category: 'p2p', q: 'What is <strong>Hybrid P2P</strong>?', a: 'Combines P2P with Client-Server, e.g. a <strong>central server helps peers find each other</strong> (BitTorrent), or some functionality is P2P while other functionality is Client-Server (Skype). <strong>Reduces flooding</strong>.' },
+  { category: 'p2p', q: 'Walk through the <strong>BitTorrent</strong> case study.', a: '<ul><li>Peer A wants a resource.</li><li>A contacts the <strong>tracker</strong> and declares what it wants.</li><li>Tracker helps A <strong>find peers</strong> with the resource.</li><li>Using a <strong>piece-selection algorithm</strong>, A requests small pieces from each available peer (maximising slow upload speeds).</li><li>Meanwhile A <strong>shares pieces it already has</strong> with others.</li></ul>' },
+];
+
+let deck = []; let current = 0; let flipped = false; let correct = 0; let incorrect = 0; let answered = new Set(); let activeCategory = 'All';
+const categoryKeys = ['All', ...new Set(ALL_CARDS.map(c => c.category))];
+const categories = categoryKeys.map(k => k === 'All' ? 'All' : (CATEGORY_LABELS[k] || k));
+
+function buildFilters() { const row = document.getElementById('filterRow'); row.innerHTML = ''; categoryKeys.forEach((key, i) => { const btn = document.createElement('button'); btn.className = 'filter-btn' + (key === 'All' ? ' active' : ''); btn.textContent = categories[i]; btn.onclick = () => { activeCategory = key; document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); resetDeck(); }; row.appendChild(btn); }); }
+function resetDeck() { deck = activeCategory === 'All' ? [...ALL_CARDS] : ALL_CARDS.filter(c => c.category === activeCategory); current = 0; flipped = false; correct = 0; incorrect = 0; answered.clear(); document.getElementById('doneScreen').classList.remove('visible'); document.getElementById('cardArea').style.display = ''; document.getElementById('controls').style.display = ''; renderCard(); updateScores(); }
+function renderCard() { if (current >= deck.length) { showDone(); return; } const card = deck[current]; document.getElementById('cardQuestion').innerHTML = card.q; document.getElementById('cardAnswer').innerHTML = card.a; const scene = document.getElementById('cardScene'); scene.classList.remove('flipped'); flipped = false; document.getElementById('feedbackBtns').style.display = 'none'; const area = document.getElementById('cardArea'); area.classList.remove('entering'); void area.offsetWidth; area.classList.add('entering'); updateProgress(); }
+function updateProgress() { const total = deck.length; const done = answered.size; const pct = total > 0 ? Math.round((done / total) * 100) : 0; document.getElementById('progressText').textContent = `Card ${current + 1} of ${total}`; document.getElementById('progressPct').textContent = pct + '%'; document.getElementById('progressFill').style.width = pct + '%'; }
+function updateScores() { document.getElementById('correctCount').textContent = correct; document.getElementById('incorrectCount').textContent = incorrect; document.getElementById('remainingCount').textContent = deck.length - answered.size; }
+function flipCard() { const scene = document.getElementById('cardScene'); scene.classList.toggle('flipped'); flipped = scene.classList.contains('flipped'); if (flipped && !answered.has(current)) document.getElementById('feedbackBtns').style.display = 'flex'; }
+function markCard(wasCorrect) { if (answered.has(current)) return; answered.add(current); if (wasCorrect) correct++; else incorrect++; document.getElementById('feedbackBtns').style.display = 'none'; updateScores(); updateProgress(); setTimeout(() => nextCard(), 300); }
+function nextCard() { if (current < deck.length - 1) { current++; renderCard(); } else if (answered.size === deck.length) { showDone(); } }
+function prevCard() { if (current > 0) { current--; renderCard(); } }
+function showDone() { document.getElementById('cardArea').style.display = 'none'; document.getElementById('controls').style.display = 'none'; const total = deck.length; const pct = total > 0 ? Math.round((correct / total) * 100) : 0; document.getElementById('doneScore').textContent = pct + '%'; document.getElementById('doneScore').style.color = pct >= 70 ? 'var(--green)' : pct >= 50 ? 'var(--orange)' : 'var(--red)'; document.getElementById('doneScreen').classList.add('visible'); }
+function shuffleDeck() { for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; } current = 0; renderCard(); updateProgress(); }
+function restart() { resetDeck(); }
+
+buildFilters(); resetDeck();
+document.getElementById('cardScene').addEventListener('click', flipCard);
+document.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') prevCard(); else if (e.key === 'ArrowRight') nextCard(); else if (e.key === ' ') { e.preventDefault(); flipCard(); } });
+</script>
+</body>
+</html>
